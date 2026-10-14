@@ -35,6 +35,14 @@ export const siteViewport: Viewport = {
   ],
 };
 
+export const ogSize = { width: 1200, height: 630 };
+
+/* Served as /og/{locale}.png (app/og/*). A real extension matters: GitHub Pages
+ * picks the Content-Type from it, and crawlers drop images sent as octet-stream. */
+export function ogImage(locale: Locale, alt: string) {
+  return { url: `/og/${locale}.png`, ...ogSize, alt };
+}
+
 export function mailto(locale: Locale) {
   const subject = locale === "es" ? "Conversación sobre un producto web" : "A conversation about a web product";
   return `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
@@ -70,6 +78,8 @@ export function pageMetadata({ locale, title, description, englishPath, spanishP
       type: "website",
       locale: locale === "en" ? "en_US" : "es_ES",
       alternateLocale: locale === "en" ? ["es_ES"] : ["en_US"],
+      images: [ogImage(locale, title)],
     },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage(locale, title)] },
   };
 }

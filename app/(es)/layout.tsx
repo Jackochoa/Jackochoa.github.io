@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import "../globals.css";
 import { mono, sans } from "../fonts";
-import { siteBrandMetadata, siteViewport } from "@/lib/site";
+import { ogImage, site, siteBrandMetadata, siteViewport } from "@/lib/site";
 
 export const viewport = siteViewport;
 
@@ -14,14 +14,15 @@ export const metadata: Metadata = {
   authors: [{ name: "Jackson Ochoa" }],
   creator: "Jackson Ochoa",
   alternates: { canonical: "https://jacksonochoa.page/", languages: { en: "https://jacksonochoa.page/en/", es: "https://jacksonochoa.page/", "x-default": "https://jacksonochoa.page/" } },
-  openGraph: { type: "website", siteName: "Jackson Ochoa", title: "Jackson Ochoa — productos web con criterio", description: "Productos web de punta a punta para ideas y operaciones complejas.", url: "https://jacksonochoa.page/" },
+  openGraph: { type: "website", siteName: "Jackson Ochoa", title: "Jackson Ochoa — productos web con criterio", description: "Productos web de punta a punta para ideas y operaciones complejas.", url: "https://jacksonochoa.page/", images: [ogImage("es", "Jackson Ochoa — productos web con criterio")] },
+  twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
 };
 
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Person", name: "Jackson Ochoa", url: "https://jacksonochoa.page/", jobTitle: "Estudiante de Medicina e ingeniero de producto independiente", knowsLanguage: ["es", "en"] },
+    { "@type": "Person", name: "Jackson Ochoa", url: "https://jacksonochoa.page/", image: `${site.domain}/images/portrait.webp`, sameAs: [site.linkedin, site.github], jobTitle: "Estudiante de Medicina e ingeniero de producto independiente", knowsLanguage: ["es", "en"] },
     { "@type": "WebSite", name: "Jackson Ochoa", url: "https://jacksonochoa.page/", description: "Productos web de punta a punta para ideas y operaciones complejas." },
   ],
 };
