@@ -1,15 +1,18 @@
 import Link from "next/link";
-import { getCopy, getLocalizedPath, stackGroups, stackNote, stackProof, type Locale, type StackEntry } from "@/lib/content";
+import { getCopy, getLocalizedPath, getProjects, stackGroups, stackNote, stackProof, type Locale, type StackEntry } from "@/lib/content";
+import { contactFallbacks } from "@/lib/contact";
 import { iconPath } from "@/lib/icons";
 import { ContactCta } from "./contact-cta";
 import { TransformationMap } from "./motifs";
 import { PageShell } from "./page-shell";
+import { ProjectCard } from "./project-card";
 import { ProjectCarousel } from "./project-carousel";
 import { SectionHeading } from "./section-heading";
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = getCopy(locale).home;
   const workPath = getLocalizedPath(locale, "/work/");
+  const projects = getProjects(locale);
 
   return (
     <PageShell locale={locale} currentPath={locale === "es" ? "/" : "/en/"}>
@@ -53,7 +56,9 @@ export function HomePage({ locale }: { locale: Locale }) {
       <section className="section section--tinted" id="work">
         <div className="shell">
           <SectionHeading kicker={t.workKicker} title={t.workTitle} />
-          <ProjectCarousel locale={locale} />
+          <ProjectCarousel locale={locale} titles={projects.map((project) => project.title)}>
+            {projects.map((project) => <ProjectCard key={project.slug} project={project} locale={locale} />)}
+          </ProjectCarousel>
           <Link className="text-link" href={workPath}>{t.workAll}<span aria-hidden="true">↗</span></Link>
         </div>
       </section>
@@ -104,7 +109,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <p>{t.contact[2]}</p>
             <div className="hero__actions">
               <ContactCta locale={locale} label={t.primary} />
-              <a className="button button--ghost contact-panel__whatsapp" href="https://wa.me/593980559255">WhatsApp<span aria-hidden="true">↗</span></a>
+              <a className="button button--ghost contact-panel__whatsapp" href={contactFallbacks.whatsappUrl}>WhatsApp<span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </div>
@@ -161,11 +166,11 @@ function StackProofList({ locale }: { locale: Locale }) {
 }
 
 function StackIcon({ item }: { item: StackEntry }) {
-  const path = iconPath(item.icon);
+  const hasIcon = Boolean(iconPath(item.icon));
   const className = `stack-item${item.declared ? " stack-item--declared" : ""}`;
   return (
     <span className={className} title={item.name}>
-      {path ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg> : null}
+      {hasIcon ? <svg viewBox="0 0 24 24" aria-hidden="true"><use href={`/icons.svg#${item.icon}`} /></svg> : null}
       {item.asset ? <svg viewBox="0 0 20 20" aria-hidden="true"><image href={item.asset} x="0" y="0" width="20" height="20" preserveAspectRatio="xMidYMid meet" /></svg> : null}
       {item.name}{item.declared ? "*" : ""}
     </span>

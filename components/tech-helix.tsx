@@ -233,9 +233,9 @@ function HelixBadge({ refCb, base, color }: { refCb: (el: SVGGElement | null) =>
   return (
     <g ref={refCb} className="tech-helix__badge">
       <circle r="13" style={{ stroke: color }} />
-      {base.path ? (
+      {base.icon ? (
         <g transform={`scale(${HELIX_ICON_SCALE}) translate(-12, -12)`}>
-          <path d={base.path} style={{ fill: color }} />
+          <use href={`/icons.svg#${base.icon}`} width="24" height="24" style={{ fill: color }} />
         </g>
       ) : base.asset ? (
         <image href={base.asset} x="-10" y="-10" width="20" height="20" preserveAspectRatio="xMidYMid meet" />

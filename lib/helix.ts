@@ -1,9 +1,9 @@
 import { stackGroups, type StackEntry } from "./content";
 import { iconPath } from "./icons";
 
-/* Base pairs for the background helix, resolved on the server. The client
- * component receives finished SVG path strings so `simple-icons` stays out of
- * the browser bundle. */
+/* Base pairs for the background helix, resolved on the server. Icons are
+ * referenced by sprite id (see app/icons.svg/route.ts) so neither
+ * `simple-icons` nor the path strings reach the client. */
 
 const CATEGORY_VAR: Record<string, string> = {
   Languages: "var(--cat-lang)",
@@ -15,21 +15,21 @@ const CATEGORY_VAR: Record<string, string> = {
   "Cloud / Infra": "var(--cat-cloud)",
 };
 
-export type HelixBase = { name: string; path: string | null; asset?: string; label: string };
+export type HelixBase = { name: string; icon: string | null; asset?: string; label: string };
 export type HelixRung = { left: HelixBase; right: HelixBase | null; color: string };
 
 function toBase(entry: StackEntry): HelixBase {
   return {
     name: entry.name,
-    path: iconPath(entry.icon),
+    icon: iconPath(entry.icon) ? entry.icon : null,
     asset: entry.asset,
     label: entry.badge ?? entry.name.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 4),
   };
 }
 
 /* One pass through the stack. The component repeats it to form a long strand —
- * repeating here instead would serialize the same icon paths four times into
- * every page's payload. */
+ * repeating here instead would serialize every rung four times into every
+ * page's payload. */
 export function buildBasePairs(): HelixRung[] {
   const pairs: HelixRung[] = [];
   for (const group of stackGroups) {

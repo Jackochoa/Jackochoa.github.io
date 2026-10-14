@@ -1,14 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { getProjects, type Locale } from "@/lib/content";
-import { ProjectCard } from "./project-card";
+import { Children, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import type { Locale } from "@/lib/content";
 
 /* Horizontal project carousel — native scroll-snap for touch/keyboard, with
- * arrow buttons and dots wired to the same scroll position. A tilted SVG helix
- * sits behind it as a decorative side accent. */
-export function ProjectCarousel({ locale }: { locale: Locale }) {
-  const projects = getProjects(locale);
+ * arrow buttons and dots wired to the same scroll position. Cards arrive as
+ * server-rendered children, so project content never enters the client bundle. */
+export function ProjectCarousel({ locale, titles, children }: { locale: Locale; titles: string[]; children: ReactNode }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
@@ -31,7 +29,7 @@ export function ProjectCarousel({ locale }: { locale: Locale }) {
   const go = (index: number) => {
     const track = trackRef.current;
     if (!track) return;
-    const clamped = Math.max(0, Math.min(index, projects.length - 1));
+    const clamped = Math.max(0, Math.min(index, titles.length - 1));
     track.scrollTo({ left: clamped * step(), behavior: "smooth" });
   };
 
@@ -42,28 +40,24 @@ export function ProjectCarousel({ locale }: { locale: Locale }) {
   return (
     <div className="carousel">
       <div className="carousel__track" ref={trackRef}>
-        {projects.map((project) => (
-          <div className="carousel__item" key={project.slug}>
-            <ProjectCard project={project} locale={locale} />
-          </div>
-        ))}
+        {Children.map(children, (card) => <div className="carousel__item">{card}</div>)}
       </div>
       <div className="carousel__controls">
         <div className="carousel__arrows">
           <button type="button" className="carousel__arrow" aria-label={t.prev} onClick={() => go(active - 1)} disabled={active === 0}>
             <span aria-hidden="true">←</span>
           </button>
-          <button type="button" className="carousel__arrow" aria-label={t.next} onClick={() => go(active + 1)} disabled={active === projects.length - 1}>
+          <button type="button" className="carousel__arrow" aria-label={t.next} onClick={() => go(active + 1)} disabled={active === titles.length - 1}>
             <span aria-hidden="true">→</span>
           </button>
         </div>
         <div className="carousel__dots" role="group" aria-label={locale === "es" ? "Seleccionar proyecto" : "Select project"}>
-          {projects.map((project, i) => (
+          {titles.map((title, i) => (
             <button
-              key={project.slug}
+              key={title}
               type="button"
               className={`carousel__dot${i === active ? " is-active" : ""}`}
-              aria-label={t.dot(project.title)}
+              aria-label={t.dot(title)}
               aria-current={i === active}
               onClick={() => go(i)}
             />
