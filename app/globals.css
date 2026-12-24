@@ -2,19 +2,7 @@
  * takes that project's palette (see "Palettes"). Headings use --font-display,
  * everything else --font-sans. 8px grid. Contrast ratios are against --bg. */
 
-/* Registered so a palette change fades instead of jumping. Do not also put a
- * `color` transition on elements that use these: it restarts on every frame and
- * the old colour lingers. */
-@property --bg { syntax: "<color>"; inherits: true; initial-value: #F7F7F5; }
-@property --accent { syntax: "<color>"; inherits: true; initial-value: #161616; }
-@property --on-accent { syntax: "<color>"; inherits: true; initial-value: #FFFFFF; }
-@property --text-strong { syntax: "<color>"; inherits: true; initial-value: #161616; }
-@property --text-mid { syntax: "<color>"; inherits: true; initial-value: #4A4A47; }
-@property --text-dim { syntax: "<color>"; inherits: true; initial-value: #6B6B67; }
-
 :root {
-  transition: --bg 600ms, --accent 600ms, --on-accent 600ms, --text-strong 600ms, --text-mid 600ms, --text-dim 600ms;
-
   /* --- Surfaces ------------------------------------------------------- */
   --bg:            #F7F7F5;
   --surface:       #FFFFFF;
@@ -103,7 +91,9 @@
 
 /* --- Reset / base ---------------------------------------------------- */
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--bg); }
+/* Only these surfaces fade between palettes. Animating the variables themselves
+ * would restyle the whole page on every frame. */
+html { scroll-behavior: smooth; background: var(--bg); transition: background-color 500ms var(--easing); }
 body {
   margin: 0;
   background: transparent;
@@ -146,7 +136,7 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body-fallback); text-w
 /* --- Header ---------------------------------------------------------
  * A solid band in the colour of what is on screen. The line next to the name
  * says what that is. */
-.site-header { position: sticky; top: 0; z-index: 10; padding: 0.85rem 0; background: var(--accent); color: var(--on-accent); }
+.site-header { position: sticky; top: 0; z-index: 10; padding: 0.85rem 0; background: var(--accent); color: var(--on-accent); transition: background-color 500ms var(--easing); }
 .site-header__inner { display: flex; align-items: center; gap: 1.5rem; }
 .wordmark { display: inline-flex; align-items: baseline; gap: 0.7rem; min-width: max-content; }
 .wordmark__name { font-family: var(--font-display), var(--font-body-fallback); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
@@ -219,7 +209,7 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body-fallback); text-w
  * helix instead of collapsing into a flat tangle once rotation adds up. */
 .tech-helix {
   position: fixed; inset: 0; z-index: -1; overflow: hidden;
-  pointer-events: none;
+  pointer-events: none; contain: strict; will-change: transform; /* its own layer: it never repaints the text */
 }
 .tech-helix__svg { width: 100%; height: 100%; display: block; }
 /* Below ~1280px there is no gutter beside the content column — the page margin
@@ -232,11 +222,9 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body-fallback); text-w
 .tech-helix__bond { stroke: var(--helix-on, var(--border-strong)); stroke-width: 2; }
 /* Outlined and coloured by kind of tool on neutral pages; solid in the colour
  * of the project when one is on screen. */
-.tech-helix__badge { animation: helix-mutate 520ms var(--easing) backwards; }
 .tech-helix__badge circle { fill: var(--helix-on, var(--bg)); stroke: var(--helix-on, var(--base)); stroke-width: 2; }
 .tech-helix__badge use { fill: var(--helix-off, var(--base)); }
 :root:is([data-chapter], :has(main[data-tint])) { --helix-off: var(--on-accent); }
-@keyframes helix-mutate { from { transform: scale(0) rotate(-120deg); } }
 
 /* --- About ---------------------------------------------------------- */
 .about-band { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
@@ -335,9 +323,10 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body-fallback); text-w
 .stage__panels { position: relative; min-height: 0; }
 .stage__panel {
   position: absolute; inset: 0; opacity: 0; transform: translateY(1.5rem); pointer-events: none;
-  transition: opacity 380ms var(--easing), transform 520ms var(--easing);
+  visibility: hidden; /* hidden panels are not painted */
+  transition: opacity 380ms var(--easing), transform 520ms var(--easing), visibility 0s 380ms;
 }
-.stage__panel.is-active { opacity: 1; transform: none; pointer-events: auto; }
+.stage__panel.is-active { visibility: visible; transition-delay: 0s; opacity: 1; transform: none; pointer-events: auto; }
 
 .stage-project {
   display: grid; grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr); grid-template-areas: "body media";

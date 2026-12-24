@@ -29,11 +29,16 @@ export function ChapterStage({ steps, label, children }: { steps: StageStep[]; l
     if (!section) return;
     const root = document.documentElement;
     let raf = 0;
+    let headerHeight = 64;
+
+    const measure = () => {
+      headerHeight = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 64;
+      root.style.setProperty("--header-h", `${headerHeight}px`);
+      update();
+    };
 
     const update = () => {
       raf = 0;
-      const headerHeight = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 64;
-      root.style.setProperty("--header-h", `${headerHeight}px`);
       const rect = section.getBoundingClientRect();
       const range = section.offsetHeight - window.innerHeight;
       const progress = range > 0 ? -rect.top / range : 0;
@@ -48,13 +53,13 @@ export function ChapterStage({ steps, label, children }: { steps: StageStep[]; l
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
 
-    update();
+    measure();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", measure);
       delete root.dataset.chapterLabel;
       delete root.dataset.chapter;
     };

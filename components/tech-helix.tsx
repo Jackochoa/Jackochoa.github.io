@@ -17,6 +17,7 @@ const TWIST_PER_RUNG = (34.3 * Math.PI) / 180; // real B-DNA twist
 const SPIN_SPEED = 0.00012; // rad/ms, idle rotation — scroll is the main driver
 const SCROLL_TURNS = 3; // full turns across the whole page
 const SCROLL_KICK = 0.0035; // extra rad per px of scroll velocity, decays with the easing
+const IDLE_FRAME_MS = 33; // the idle turn is too slow to need more than 30fps, whatever the display
 const SCROLL_EASING_MS = 160; // inertia: how long the helix takes to catch up
 const VERTICAL_SPACING = 54;
 const HELIX_ICON_SCALE = 0.84; // keep the 24-unit brand path inside the r=17 badge
@@ -92,6 +93,7 @@ export function TechHelix({ bases, stacks, tint }: TechHelixProps) {
     // Reused across frames so a 60fps loop does not allocate two points per rung.
     const pointsA = RUNGS.map(() => ({ x: 0, y: 0 }));
     const pointsB = RUNGS.map(() => ({ x: 0, y: 0 }));
+    const wasVisible: (boolean | undefined)[] = RUNGS.map(() => undefined);
     // Last known depth order per rung; a swap only happens when this flips.
     const aWasInFront: (boolean | undefined)[] = RUNGS.map(() => undefined);
 
@@ -107,8 +109,20 @@ export function TechHelix({ bases, stacks, tint }: TechHelixProps) {
       const centerY = height * 0.5 + verticalOffset;
       const totalAngle = spinAngle + scrollRatio * Math.PI * 2 * SCROLL_TURNS;
 
+      const top = centerY - ((RUNGS.length - 1) / 2) * VERTICAL_SPACING;
+      const first = Math.max(0, Math.floor(-top / VERTICAL_SPACING) - 1);
+      const last = Math.min(RUNGS.length - 1, Math.ceil((height - top) / VERTICAL_SPACING) + 1);
+
       RUNGS.forEach((i) => {
-        const y = centerY + (i - (RUNGS.length - 1) / 2) * VERTICAL_SPACING;
+        // Rungs off screen leave the render tree, so they cost no style or paint.
+        const visible = i >= first && i <= last;
+        if (visible !== wasVisible[i]) {
+          wasVisible[i] = visible;
+          for (const el of [lineRefs.current[i], badgeARefs.current[i], badgeBRefs.current[i]]) if (el) el.style.display = visible ? "" : "none";
+        }
+        if (!visible) return;
+
+        const y = top + i * VERTICAL_SPACING;
         const a = i * TWIST_PER_RUNG + totalAngle;
         const xA = centerX + Math.cos(a) * radius;
         const zA = Math.sin(a);
@@ -164,8 +178,8 @@ export function TechHelix({ bases, stacks, tint }: TechHelixProps) {
         d += ` L ${lastPoint.x} ${lastPoint.y}`;
         return d;
       };
-      strandARef.current?.setAttribute("d", smooth(pointsA));
-      strandBRef.current?.setAttribute("d", smooth(pointsB));
+      strandARef.current?.setAttribute("d", smooth(pointsA.slice(first, last + 1)));
+      strandBRef.current?.setAttribute("d", smooth(pointsB.slice(first, last + 1)));
     };
 
     const onResize = () => {
@@ -182,6 +196,9 @@ export function TechHelix({ bases, stacks, tint }: TechHelixProps) {
     }
 
     const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      const moving = Math.abs(window.scrollY - smoothY) > 0.5;
+      if (!moving && now - last < IDLE_FRAME_MS - 4) return;
       const dt = Math.min(now - last, 64);
       last = now;
       /* The helix trails the page with a little inertia and spins harder the
@@ -190,14 +207,24 @@ export function TechHelix({ bases, stacks, tint }: TechHelixProps) {
       smoothY += step;
       angle += SPIN_SPEED * dt + step * SCROLL_KICK;
       render(angle);
-      raf = requestAnimationFrame(loop);
     };
+    render(angle);
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
     };
   }, [mounted]);
+
+  /* The bases on screen grow back in with their new icon. */
+  const strandKey = strand.map((base) => base.name).join();
+  useEffect(() => {
+    if (!mounted || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    [...badgeARefs.current, ...badgeBRefs.current].forEach((el, i) => {
+      if (!el || el.style.display === "none") return;
+      el.firstElementChild?.animate([{ transform: "scale(0) rotate(-120deg)" }, { transform: "none" }], { duration: 520, delay: (i % 12) * 35, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "backwards" });
+    });
+  }, [mounted, strandKey]);
 
   if (!mounted) return <div className="tech-helix" aria-hidden="true" />;
 
@@ -216,8 +243,8 @@ export function TechHelix({ bases, stacks, tint }: TechHelixProps) {
         <g ref={layerRef}>
           {RUNGS.map((i) => (
             <Fragment key={i}>
-              <g ref={(el) => { badgeARefs.current[i] = el; }}><Base base={strand[(i * 2) % strand.length]} delay={i % 12} /></g>
-              <g ref={(el) => { badgeBRefs.current[i] = el; }}><Base base={strand[(i * 2 + 1) % strand.length]} delay={i % 12} /></g>
+              <g ref={(el) => { badgeARefs.current[i] = el; }}><Base base={strand[(i * 2) % strand.length]} /></g>
+              <g ref={(el) => { badgeBRefs.current[i] = el; }}><Base base={strand[(i * 2 + 1) % strand.length]} /></g>
             </Fragment>
           ))}
         </g>
@@ -226,10 +253,9 @@ export function TechHelix({ bases, stacks, tint }: TechHelixProps) {
   );
 }
 
-/* Keyed by tool, so a base that changes is a new node and plays its entrance. */
-const Base = memo(function Base({ base, delay }: { base: HelixBase; delay: number }) {
+const Base = memo(function Base({ base }: { base: HelixBase }) {
   return (
-    <g key={base.name} className="tech-helix__badge" style={{ "--base": base.color, animationDelay: `${delay * 35}ms` } as React.CSSProperties}>
+    <g className="tech-helix__badge" style={{ "--base": base.color } as React.CSSProperties}>
       <circle r="17" />
       <g transform={`scale(${HELIX_ICON_SCALE}) translate(-12, -12)`}>
         <use href={`/icons.svg#${base.icon}`} width="24" height="24" />

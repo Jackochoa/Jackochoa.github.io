@@ -7,9 +7,9 @@ export const dynamic = "force-static";
  * page's HTML and again in its RSC payload; `<use href="/icons.svg#slug">`
  * downloads them once for the whole site. */
 export function GET() {
-  const symbols = stackGroups
-    .flatMap((group) => group.items)
-    .map((item) => ({ id: item.icon, mark: iconMark(item.icon) }))
+  const ids = new Set(stackGroups.flatMap((group) => group.items.map((item) => item.icon)));
+  const symbols = [...ids]
+    .map((id) => ({ id, mark: iconMark(id) }))
     .filter((icon): icon is { id: string; mark: { viewBox: string; path: string } } => Boolean(icon.mark))
     .map(({ id, mark }) => `<symbol id="${id}" viewBox="${mark.viewBox}"><path fill-rule="evenodd" d="${mark.path}"/></symbol>`)
     .join("");

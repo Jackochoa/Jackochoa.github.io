@@ -28,7 +28,7 @@ The site is a static export (`out/`). A push to `main` deploys to GitHub Pages; 
 ## Design rules
 
 - Keep the helix constant and scroll-driven. No hover or click interactions on it, and never intercept wheel or touch.
-- Paper and ink until a project is on screen; then the whole page takes its palette. Do not add `color` transitions to elements that use palette variables: they lag behind the fade.
+- Paper and ink until a project is on screen; then the whole page takes its palette. Only the page background and the header fade; never animate the palette variables on `:root`, which restyles every element on every frame.
 - Every stack entry has an icon. Tools without an official logo use the closest official one (Axum uses Tokio's).
 - Styling is hand-written CSS with tokens in `app/globals.css`. Headings use `--font-display`, everything else `--font-sans`.
 - The stage pin has `overflow: hidden`, so content that does not fit is unreachable. After changing a panel, check 360x640, 390x844, 1280x640, and 1440x900.
