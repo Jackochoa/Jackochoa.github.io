@@ -14,7 +14,10 @@ import type { HelixBase, HelixRung } from "@/lib/helix";
  * Static render (one frame) under prefers-reduced-motion. */
 
 const TWIST_PER_RUNG = (34.3 * Math.PI) / 180; // real B-DNA twist
-const SPIN_SPEED = 0.00022; // rad/ms, idle rotation
+const SPIN_SPEED = 0.00012; // rad/ms, idle rotation — scroll is the main driver
+const SCROLL_TURNS = 3; // full turns across the whole page
+const SCROLL_KICK = 0.0035; // extra rad per px of scroll velocity, decays with the easing
+const SCROLL_EASING_MS = 160; // inertia: how long the helix takes to catch up
 const VERTICAL_SPACING = 46;
 const HELIX_ICON_SCALE = 0.72; // keep the 24-unit brand path inside the r=13 badge
 const BADGE_RADIUS = 16; // r=13 badge at its largest z-scale, plus stroke
@@ -50,6 +53,7 @@ export function TechHelix({ basePairs }: { basePairs: HelixRung[] }) {
     if (!mounted) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let angle = 0;
+    let smoothY = window.scrollY;
     let raf = 0;
     let last = performance.now();
 
@@ -94,11 +98,13 @@ export function TechHelix({ basePairs }: { basePairs: HelixRung[] }) {
       const svg = svgRef.current;
       if (!svg) return;
 
-      const scrollRatio = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      const scrollRatio = maxScroll > 0 ? smoothY / maxScroll : 0;
       const span = (rungs.length - 1) * VERTICAL_SPACING;
-      const verticalOffset = (scrollRatio - 0.5) * span * 0.85;
+      // Travel stops short of both ends so the strand never runs out on screen.
+      const travel = Math.max(0, span - height - VERTICAL_SPACING * 2);
+      const verticalOffset = (scrollRatio - 0.5) * travel;
       const centerY = height * 0.5 + verticalOffset;
-      const totalAngle = spinAngle + scrollRatio * Math.PI * 2;
+      const totalAngle = spinAngle + scrollRatio * Math.PI * 2 * SCROLL_TURNS;
 
       rungs.forEach((rung, i) => {
         const y = centerY + (i - (rungs.length - 1) / 2) * VERTICAL_SPACING;
@@ -175,8 +181,13 @@ export function TechHelix({ basePairs }: { basePairs: HelixRung[] }) {
     }
 
     const loop = (now: number) => {
-      angle += SPIN_SPEED * (now - last);
+      const dt = Math.min(now - last, 64);
       last = now;
+      /* The helix trails the page with a little inertia and spins harder the
+       * faster you scroll, then settles back to its idle turn. */
+      const step = (window.scrollY - smoothY) * (1 - Math.exp(-dt / SCROLL_EASING_MS));
+      smoothY += step;
+      angle += SPIN_SPEED * dt + step * SCROLL_KICK;
       render(angle);
       raf = requestAnimationFrame(loop);
     };

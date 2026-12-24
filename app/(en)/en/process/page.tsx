@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata: Metadata = pageMetadata({
   locale: "en",
   title: "Process",
-  description: "A clear path through uncertain product work.",
+  description: "The five phases Jackson Ochoa works in and what each one delivers.",
   englishPath: "/en/process/",
   spanishPath: "/proceso/",
 });

@@ -1,4 +1,4 @@
-import { Geist_Mono, Inter } from "next/font/google";
+import { Familjen_Grotesk, Inter } from "next/font/google";
 
 export const sans = Inter({
   variable: "--font-sans",
@@ -6,8 +6,9 @@ export const sans = Inter({
   display: "swap",
 });
 
-export const mono = Geist_Mono({
-  variable: "--font-mono",
+/* Headings only. */
+export const display = Familjen_Grotesk({
+  variable: "--font-display",
   subsets: ["latin"],
   display: "swap",
 });

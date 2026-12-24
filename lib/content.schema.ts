@@ -12,7 +12,6 @@ export const ProjectSchema = z.object({
   outcome: z.string().min(1),
   category: z.string().min(1),
   stack: z.array(z.string()).min(1),
-  accent: z.enum(["moss", "clay", "sun", "sage"]),
   scope: z.string().min(1),
   status: z.string().min(1),
   projectType: z.string().min(1),
@@ -33,8 +32,6 @@ export const ProjectSchema = z.object({
   decisions: z.array(z.string()).min(2),
   evidence: z.array(z.string()).min(2),
   lessons: z.array(z.string()).min(2),
-  visualLabel: z.string().min(1),
-  visualDetail: z.string().min(1),
 });
 
 /* Compile-time guard so the hand-written ProjectCase type and this schema

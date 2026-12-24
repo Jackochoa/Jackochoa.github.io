@@ -1,115 +1,85 @@
 import Link from "next/link";
-import { getCopy, getLocalizedPath, getProjects, stackGroups, stackNote, stackProof, type Locale, type StackEntry } from "@/lib/content";
+import { getCopy, getLocalizedPath, getProjects, isPhoneCapture, stackGroups, type Locale, type ProjectCase, type StackEntry } from "@/lib/content";
 import { contactFallbacks } from "@/lib/contact";
 import { iconPath } from "@/lib/icons";
+import { ChapterStage, type StageStep } from "./chapter-stage";
 import { ContactCta } from "./contact-cta";
-import { TransformationMap } from "./motifs";
 import { PageShell } from "./page-shell";
-import { ProjectCard } from "./project-card";
-import { ProjectCarousel } from "./project-carousel";
-import { SectionHeading } from "./section-heading";
+
+const stageCopy = {
+  es: { label: "Proyectos, habilidades y proceso", work: "Proyectos", skills: "Habilidades", process: "Proceso", open: "Ver el caso", skillsMore: "Datos, entrega e infraestructura", declared: "* Lo uso, pero no aparece en estos cuatro proyectos.", processLink: "El proceso en detalle" },
+  en: { label: "Work, skills, and process", work: "Work", skills: "Skills", process: "Process", open: "Read the case", skillsMore: "Data, delivery, and infrastructure", declared: "* I use it, but it is not part of these four projects.", processLink: "The process in detail" },
+};
 
 export function HomePage({ locale }: { locale: Locale }) {
-  const t = getCopy(locale).home;
-  const workPath = getLocalizedPath(locale, "/work/");
+  const copy = getCopy(locale);
+  const t = copy.home;
+  const s = stageCopy[locale];
   const projects = getProjects(locale);
+  // Two skill panels: a single one does not fit a phone screen.
+  const skillSplit = 4;
+
+  const steps: StageStep[] = [
+    ...projects.map(() => ({ chapter: s.work, tint: "work" })),
+    { chapter: s.skills, tint: "skills" },
+    { chapter: s.skills, tint: "skills" },
+    { chapter: s.process, tint: "process" },
+  ];
 
   return (
     <PageShell locale={locale} currentPath={locale === "es" ? "/" : "/en/"}>
       <section className="hero">
-        <div className="shell">
+        <div className="shell hero__grid">
           <div className="hero__copy reveal">
-            <p className="eyebrow"><span aria-hidden="true">✳</span>{t.kicker}</p>
             <h1>{t.title}</h1>
             <p className="hero__intro">{t.intro}</p>
             <div className="hero__actions">
               <ContactCta locale={locale} label={t.primary} />
-              <Link className="button button--ghost" href={workPath}>{t.secondary}<span aria-hidden="true">↓</span></Link>
+              <a className="button button--ghost" href="#stage">{t.secondary}</a>
             </div>
-            <p className="hero__proof">{t.proof}</p>
+            <p className="hero__role">{t.role}</p>
           </div>
+          <figure className="hero__portrait reveal reveal--delay">
+            {/* eslint-disable-next-line @next/next/no-img-element -- images.unoptimized is on for static export. */}
+            <img src="/images/portrait.webp" alt={copy.about.portrait} width={1000} height={1000} fetchPriority="high" />
+            <figcaption>
+              {copy.about.intro}
+              <Link className="text-link" href={getLocalizedPath(locale, "/about/")}>{t.aboutLink}</Link>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      <section className="section">
-        <div className="shell">
-          <SectionHeading kicker={t.servicesKicker} title={t.servicesTitle} />
-          <div className="service-grid">
-            {t.services.map(([title, body], i) => (
-              <article className="service-card" key={title}>
-                <span>0{i + 1}</span>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </article>
-            ))}
+      <div id="stage">
+        <ChapterStage steps={steps} label={s.label}>
+          {projects.map((project, i) => <ProjectPanel key={project.slug} project={project} locale={locale} eager={i === 0} open={s.open} />)}
+          <SkillsPanel title={t.stackTitle} locale={locale} groups={stackGroups.slice(0, skillSplit)} />
+          <SkillsPanel title={s.skillsMore} locale={locale} groups={stackGroups.slice(skillSplit)} note={s.declared} />
+          <div className="stage-process">
+            <h2>{t.processTitle}</h2>
+            <p className="stage-process__intro">{t.processIntro}</p>
+            <ol>
+              {copy.process.phases.map(([title, body, artifact]) => (
+                <li key={title}>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                  <p className="stage-process__artifact"><span>{copy.process.artifactLabel}</span> {artifact}</p>
+                </li>
+              ))}
+            </ol>
+            <Link className="text-link" href={getLocalizedPath(locale, "/process/")}>{s.processLink}</Link>
           </div>
-        </div>
-      </section>
-
-      <section className="motif-band" aria-hidden="true">
-        <div className="shell motif-band__inner">
-          <TransformationMap />
-          <p className="motif-band__note">{locale === "es" ? "Contexto → Sistema → Decisión" : "Context → System → Decision"}</p>
-        </div>
-      </section>
-
-      <section className="section section--tinted" id="work">
-        <div className="shell">
-          <SectionHeading kicker={t.workKicker} title={t.workTitle} />
-          <ProjectCarousel locale={locale} titles={projects.map((project) => project.title)}>
-            {projects.map((project) => <ProjectCard key={project.slug} project={project} locale={locale} />)}
-          </ProjectCarousel>
-          <Link className="text-link" href={workPath}>{t.workAll}<span aria-hidden="true">↗</span></Link>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="shell">
-          <SectionHeading kicker={t.processKicker} title={t.processTitle} intro={t.processIntro} align="right" />
-          <div className="process-grid process-grid--five">
-            {t.process.map(([n, title, body]) => (
-              <article className="process-step" key={n}>
-                <span className="process-step__number">{n}</span>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <StackSection locale={locale} kicker={t.stackKicker} title={t.stackTitle} />
-
-      <section className="section">
-        <div className="shell">
-          <SectionHeading kicker={t.domainsKicker} title={t.domainsTitle} />
-          <div className="domain-grid">
-            {t.domains.map(([title, body]) => (
-              <article className="domain-card" key={title}><h3>{title}</h3><p>{body}</p></article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section section--tinted">
-        <div className="shell about-band">
-          <SectionHeading kicker={t.aboutKicker} title={t.aboutTitle} />
-          <div className="about-band__body">
-            <p>{t.about}</p>
-            <Link className="text-link" href={getLocalizedPath(locale, "/about/")}>{t.aboutLink}<span aria-hidden="true">↗</span></Link>
-          </div>
-        </div>
-      </section>
+        </ChapterStage>
+      </div>
 
       <section className="section">
         <div className="shell">
           <div className="contact-panel">
-            <p className="eyebrow"><span aria-hidden="true">✳</span>{t.contact[0]}</p>
-            <h2>{t.contact[1]}</h2>
-            <p>{t.contact[2]}</p>
+            <h2>{t.contact[0]}</h2>
+            <p>{t.contact[1]}</p>
             <div className="hero__actions">
               <ContactCta locale={locale} label={t.primary} />
-              <a className="button button--ghost contact-panel__whatsapp" href={contactFallbacks.whatsappUrl}>WhatsApp<span aria-hidden="true">↗</span></a>
+              <a className="button button--ghost contact-panel__whatsapp" href={contactFallbacks.whatsappUrl}>WhatsApp</a>
             </div>
           </div>
         </div>
@@ -118,61 +88,51 @@ export function HomePage({ locale }: { locale: Locale }) {
   );
 }
 
-function StackSection({ locale, kicker, title }: { locale: Locale; kicker: string; title: string }) {
+function ProjectPanel({ project, locale, eager, open }: { project: ProjectCase; locale: Locale; eager: boolean; open: string }) {
+  const href = getLocalizedPath(locale, `/work/${project.slug}/`);
+  const cover = project.media[0];
   return (
-    <section className="stack" aria-label={locale === "es" ? "Stack tecnológico" : "Technology stack"}>
-      <div className="shell stack__inner">
-        <SectionHeading kicker={kicker} title={title} />
-        <div className="stack-groups">
-          {stackGroups.map((group) => (
-            <div className="stack-group" key={group.label.en}>
-              <span className="stack-group__label">{group.label[locale]}</span>
-              <div className="stack-group__items">
-                {group.items.map((item) => <StackIcon key={item.name} item={item} />)}
-              </div>
-            </div>
-          ))}
-        </div>
-        <StackProofList locale={locale} />
-        <p className="stack-note"><b>*</b> {stackNote[locale]}</p>
+    <article className="stage-project">
+      <figure className={`stage-project__media${isPhoneCapture(cover) ? " stage-project__media--phone" : ""}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- images.unoptimized is on for static export. */}
+        <img src={cover.path} alt={cover.alt} style={{ aspectRatio: cover.aspectRatio }} loading={eager ? "eager" : "lazy"} decoding="async" />
+      </figure>
+      <div className="stage-project__body">
+        <p className="stage-project__meta">{project.eyebrow}. {project.status}.</p>
+        <h2><Link href={href} data-umami-event="case_open">{project.title}</Link></h2>
+        <p className="stage-project__summary">{project.summary}</p>
+        <ul className="stage-project__proof">{project.proof.map((item) => <li key={item}>{item}</li>)}</ul>
+        <p className="stage-project__stack">{project.stack.slice(0, 6).join(", ")}</p>
+        <Link className="text-link" href={href} aria-label={`${open}: ${project.title}`}>{open}</Link>
       </div>
-    </section>
+    </article>
   );
 }
 
-function StackProofList({ locale }: { locale: Locale }) {
+function SkillsPanel({ title, locale, groups, note }: { title: string; locale: Locale; groups: typeof stackGroups; note?: string }) {
   return (
-    <div className="stack-proof">
-      <div className="stack-proof__header">
-        <span className="stack-group__label">{locale === "es" ? "Se demuestra en" : "Demonstrated in"}</span>
-        <p>{locale === "es" ? "Herramientas conectadas a casos, pipelines y entrega real." : "Tools connected to real case studies, pipelines, and delivery."}</p>
-      </div>
-      <ul className="stack-proof__list">
-        {stackProof.map((proof) => (
-          <li className="stack-proof__item" key={proof.title.en}>
-            {proof.slug ? (
-              <Link className="stack-proof__title" href={getLocalizedPath(locale, `/work/${proof.slug}/`)}>
-                {proof.title[locale]}<span aria-hidden="true">↗</span>
-              </Link>
-            ) : (
-              <strong className="stack-proof__title stack-proof__title--static">{proof.title[locale]}</strong>
-            )}
-            <p>{proof.detail[locale]}</p>
-          </li>
+    <div className="stage-skills">
+      <h2>{title}</h2>
+      <dl>
+        {groups.map((group) => (
+          <div className="stage-skills__group" key={group.label.en}>
+            <dt>{group.label[locale]}</dt>
+            <dd>{group.items.map((item) => <StackIcon key={item.name} item={item} />)}</dd>
+          </div>
         ))}
-      </ul>
+      </dl>
+      {note ? <p className="stage-skills__note">{note}</p> : null}
     </div>
   );
 }
 
 function StackIcon({ item }: { item: StackEntry }) {
   const hasIcon = Boolean(iconPath(item.icon));
-  const className = `stack-item${item.declared ? " stack-item--declared" : ""}`;
   return (
-    <span className={className} title={item.name}>
+    <span className="stack-item">
       {hasIcon ? <svg viewBox="0 0 24 24" aria-hidden="true"><use href={`/icons.svg#${item.icon}`} /></svg> : null}
       {item.asset ? <svg viewBox="0 0 20 20" aria-hidden="true"><image href={item.asset} x="0" y="0" width="20" height="20" preserveAspectRatio="xMidYMid meet" /></svg> : null}
-      {item.name}{item.declared ? "*" : ""}
+      {item.name}{item.declared ? "*" : null}
     </span>
   );
 }

@@ -9,7 +9,7 @@ import { PageShell } from "./page-shell";
 export function ContactPage({ locale }: { locale: Locale }) {
   const copy = getCopy(locale).contact;
   return <PageShell locale={locale} currentPath={getLocalizedPath(locale, "/contact/")}>
-    <section className="page-hero"><div className="shell"><p className="eyebrow"><span aria-hidden="true">✳</span>{copy.kicker}</p><h1>{copy.title}</h1><p className="page-hero__intro">{copy.intro}</p></div></section>
+    <section className="page-hero"><div className="shell"><h1>{copy.title}</h1><p className="page-hero__intro">{copy.intro}</p></div></section>
     <section className="section"><div className="shell"><div className="contact-panel contact-panel--form"><ContactForm locale={locale} privacyHref={getLocalizedPath(locale, "/privacy/")} /></div></div></section>
   </PageShell>;
 }

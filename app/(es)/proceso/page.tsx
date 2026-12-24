@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata: Metadata = pageMetadata({
   locale: "es",
   title: "Proceso",
-  description: "Un camino claro por trabajo de producto incierto.",
+  description: "Las cinco fases con las que trabaja Jackson Ochoa y qué entrega en cada una.",
   englishPath: "/en/process/",
   spanishPath: "/proceso/",
 });

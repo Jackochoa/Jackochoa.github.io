@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata: Metadata = pageMetadata({
   locale: "en",
   title: "Contact",
-  description: "Tell me what needs to move and in what context. I reply by email or WhatsApp.",
+  description: "Tell me what you need to build. I reply by email or WhatsApp.",
   englishPath: "/en/contact/",
   spanishPath: "/contacto/",
 });

@@ -9,7 +9,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       <div className="shell site-footer__grid">
         <div>
           <div className="footer-signature"><span>JO</span><i aria-hidden="true" /></div>
-          <p className="footer-note">{locale === "es" ? "Productos web con criterio, cuidado y seguimiento." : "Web products with clarity, care, and follow-through."}</p>
+          <p className="footer-note">{locale === "es" ? "Guayaquil, Ecuador. Trabajo en remoto." : "Guayaquil, Ecuador. Working remotely."}</p>
         </div>
         <div className="footer-links">
           <Link href={getLocalizedPath(locale, "/work/")}>{copy.nav.work}</Link>
@@ -17,10 +17,10 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <Link href={getLocalizedPath(locale, "/contact/")} data-umami-event="contact_open">{copy.nav.contact}</Link>
           <Link href={getLocalizedPath(locale, "/privacy/")}>{locale === "es" ? "Privacidad" : "Privacy"}</Link>
           <a href={`mailto:${site.email}`} data-umami-event="email_click">{site.email}</a>
-          <a href={site.linkedin} target="_blank" rel="noreferrer" data-umami-event="linkedin_click">LinkedIn<span aria-hidden="true"> ↗</span></a>
-          <a href={site.github} target="_blank" rel="noreferrer" data-umami-event="github_click">GitHub<span aria-hidden="true"> ↗</span></a>
+          <a href={site.linkedin} target="_blank" rel="noreferrer" data-umami-event="linkedin_click">LinkedIn</a>
+          <a href={site.github} target="_blank" rel="noreferrer" data-umami-event="github_click">GitHub</a>
         </div>
-        <div className="footer-meta"><span>© {new Date().getFullYear()} {site.name}</span><span>{locale === "es" ? "Hecho con intención." : "Made with intention."}</span></div>
+        <div className="footer-meta"><span>© {new Date().getFullYear()} {site.name}</span></div>
       </div>
     </footer>
   );

@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata: Metadata = pageMetadata({
   locale: "en",
   title: "Selected work",
-  description: "Sanitized case studies across products, systems, science, and operations.",
+  description: "Jackson Ochoa’s projects in operations, education, infrastructure, and science: problem, decisions, and stack.",
   englishPath: "/en/work/",
   spanishPath: "/proyectos/",
 });
