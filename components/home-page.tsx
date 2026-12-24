@@ -8,9 +8,23 @@ import { PageShell } from "./page-shell";
 import { ProjectFrame } from "./project-frame";
 
 const stageCopy = {
-  es: { label: "Proyectos, habilidades y proceso", work: "Proyectos", skills: "Habilidades", process: "Proceso", open: "Ver el caso", all: "Todos los proyectos", skillsMore: "Datos, entrega e infraestructura", declared: "* Lo uso, pero no aparece en estos proyectos.", processLink: "El proceso en detalle" },
-  en: { label: "Work, skills, and process", work: "Work", skills: "Skills", process: "Process", open: "Read the case", all: "All projects", skillsMore: "Data, delivery, and infrastructure", declared: "* I use it, but it is not part of these projects.", processLink: "The process in detail" },
+  es: { label: "Proyectos, habilidades y proceso", work: "Proyectos", skills: "Habilidades", process: "Proceso", open: "Ver el caso", all: "Todos los proyectos", skillsData: "Servicios y datos", skillsOps: "Entrega, servidores e IA", declared: "* Lo uso, pero no aparece en estos proyectos.", processLink: "El proceso en detalle" },
+  en: { label: "Work, skills, and process", work: "Work", skills: "Skills", process: "Process", open: "Read the case", all: "All projects", skillsData: "Services and data", skillsOps: "Delivery, servers, and AI", declared: "* I use it, but it is not part of these projects.", processLink: "The process in detail" },
 };
+
+const heroWall = [
+  { slug: "kimiento", image: "kimiento-school-today" },
+  { slug: "microbiota-reports", image: "microbiota-phone" },
+  { slug: "catering-erp", image: "catering-erp-kitchen" },
+  { slug: "server-watch", image: "server-watch-alert" },
+];
+
+/* Links each audience named in the title to its case, in that product's colour. */
+function HeroTitle({ title, audiences, locale }: { title: string; audiences: Record<string, string>; locale: Locale }) {
+  return title.split(new RegExp(`(${Object.keys(audiences).join("|")})`)).map((part) => audiences[part]
+    ? <Link key={part} className={`hero__audience audience--${audiences[part]}`} href={getLocalizedPath(locale, `/work/${audiences[part]}/`)}>{part}</Link>
+    : part);
+}
 
 export function HomePage({ locale }: { locale: Locale }) {
   const copy = getCopy(locale);
@@ -18,38 +32,35 @@ export function HomePage({ locale }: { locale: Locale }) {
   const s = stageCopy[locale];
   // The list is ordered by relevance; the rest live on the work page.
   const projects = getProjects(locale).slice(0, 4);
-  // Two skill panels: a single one does not fit a phone screen.
-  const skillSplit = 4;
+  // Several skill panels: a single one does not fit a phone screen.
+  const skillPanels = [stackGroups.slice(0, 3), stackGroups.slice(3, 5), stackGroups.slice(5)];
 
   const steps: StageStep[] = [
     ...projects.map(() => ({ chapter: s.work, tint: "work" })),
-    { chapter: s.skills, tint: "skills" },
-    { chapter: s.skills, tint: "skills" },
+    ...skillPanels.map(() => ({ chapter: s.skills, tint: "skills" })),
     { chapter: s.process, tint: "process" },
   ];
 
   return (
     <PageShell locale={locale} currentPath={locale === "es" ? "/" : "/en/"}>
       <section className="hero">
-        <div className="shell hero__grid">
-          <div className="hero__copy reveal">
-            <h1>{t.title}</h1>
-            <p className="hero__intro">{t.intro}</p>
+        <div className="shell">
+          <h1 className="reveal"><HeroTitle title={t.title} audiences={t.audiences} locale={locale} /></h1>
+          <div className="hero__row reveal reveal--delay">
+            <p className="hero__intro">{t.intro} <Link className="text-link" href={getLocalizedPath(locale, "/about/")}>{t.aboutLink}</Link></p>
             <div className="hero__actions">
               <ContactCta locale={locale} label={t.primary} />
               <a className="button button--ghost" href="#stage">{t.secondary}</a>
             </div>
-            <p className="hero__role">{t.role}</p>
           </div>
-          <div className="hero__aside reveal reveal--delay">
-            <div className="hero__collage" aria-hidden="true">
-              {["catering-erp-dashboard", "microbiota-report-patient", "server-watch-alert", "egrua-client-request"].map((name) => (
-                // eslint-disable-next-line @next/next/no-img-element -- images.unoptimized is on for static export.
-                <img key={name} src={`/images/${name}.webp`} alt="" decoding="async" />
-              ))}
-            </div>
-            <p>{copy.about.intro}</p>
-            <Link className="text-link" href={getLocalizedPath(locale, "/about/")}>{t.aboutLink}</Link>
+          {/* Same destinations as the links in the title, so assistive tech and the keyboard skip them. */}
+          <div className="hero__wall reveal reveal--delay" aria-hidden="true">
+            {heroWall.map(({ slug, image }) => (
+              <Link key={slug} className={`hero__tile audience--${slug}`} href={getLocalizedPath(locale, `/work/${slug}/`)} tabIndex={-1}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- images.unoptimized is on for static export. */}
+                <img src={`/images/${image}.webp`} alt="" decoding="async" />
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -57,8 +68,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <div id="stage">
         <ChapterStage steps={steps} label={s.label}>
           {projects.map((project, i) => <ProjectPanel key={project.slug} project={project} locale={locale} eager={i === 0} open={s.open} all={s.all} />)}
-          <SkillsPanel title={t.stackTitle} locale={locale} groups={stackGroups.slice(0, skillSplit)} />
-          <SkillsPanel title={s.skillsMore} locale={locale} groups={stackGroups.slice(skillSplit)} note={s.declared} />
+          {skillPanels.map((groups, i) => <SkillsPanel key={groups[0].label.en} title={[t.stackTitle, s.skillsData, s.skillsOps][i]} locale={locale} groups={groups} note={i === 2 ? s.declared : undefined} />)}
           <div className="stage-process">
             <h2>{t.processTitle}</h2>
             <p className="stage-process__intro">{t.processIntro}</p>

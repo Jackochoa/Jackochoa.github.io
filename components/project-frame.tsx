@@ -1,9 +1,9 @@
 import type { ProjectCase } from "@/lib/content";
 
 /* How each project shows itself. The composition follows what the thing is:
- * reports are paper, a daemon is a terminal, a phone app is a phone. The CSS
+ * one platform for many schools is a fan of schools, a daemon is a terminal, a phone app is a phone. The CSS
  * for each frame lives under "Project frames" in globals.css. */
-const LAYERS: Record<ProjectCase["frame"], number> = { pages: 2, windows: 2, bleed: 1, terminal: 1, phone: 1, figure: 1, plate: 1 };
+const LAYERS: Record<ProjectCase["frame"], number> = { fan: 4, device: 2, windows: 2, bleed: 1, terminal: 1, phone: 1, figure: 1, plate: 1 };
 
 export function ProjectFrame({ project, eager = false, decorative = false }: { project: ProjectCase; eager?: boolean; decorative?: boolean }) {
   return (

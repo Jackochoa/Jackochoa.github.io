@@ -14,7 +14,7 @@ describe("portfolio content", () => {
   });
 
   it("keeps ordered, equivalent case studies in both locales", () => {
-    const expectedSlugs = ["microbiota-reports", "catering-erp", "briquette-lms", "server-watch", "e-grua", "mitocircos-studio", "rust-dashboard", "fungaplasmid"];
+    const expectedSlugs = ["kimiento", "microbiota-reports", "catering-erp", "server-watch", "e-grua", "mitocircos-studio", "rust-dashboard", "fungaplasmid"];
     const enProjects = getProjects("en");
     const esProjects = getProjects("es");
 

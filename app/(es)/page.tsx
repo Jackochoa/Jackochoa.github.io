@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   locale: "es",
-  title: "Productos web con criterio",
+  title: "Software a medida desde Guayaquil",
   description: "Jackson Ochoa diseña y construye productos web útiles para ideas y operaciones complejas.",
   englishPath: "/en/",
   spanishPath: "/",

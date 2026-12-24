@@ -9,12 +9,12 @@ export const viewport = siteViewport;
 export const metadata: Metadata = {
   ...siteBrandMetadata,
   metadataBase: new URL("https://jacksonochoa.page"),
-  title: { default: "Jackson Ochoa — web products with clarity", template: "%s · Jackson Ochoa" },
+  title: { default: "Jackson Ochoa — software for schools, labs, kitchens, and servers", template: "%s · Jackson Ochoa" },
   description: "Jackson Ochoa designs and builds useful web products for complex ideas and operations.",
   authors: [{ name: "Jackson Ochoa" }],
   creator: "Jackson Ochoa",
   alternates: { canonical: "https://jacksonochoa.page/en/", languages: { en: "https://jacksonochoa.page/en/", es: "https://jacksonochoa.page/", "x-default": "https://jacksonochoa.page/" } },
-  openGraph: { type: "website", siteName: "Jackson Ochoa", title: "Jackson Ochoa — web products with clarity", description: "End-to-end web products for complex ideas and operations.", url: "https://jacksonochoa.page/en/", images: [ogImage("en", "Jackson Ochoa — web products with clarity")] },
+  openGraph: { type: "website", siteName: "Jackson Ochoa", title: "Jackson Ochoa — software for schools, labs, kitchens, and servers", description: "Software for schools, labs, kitchens, and servers.", url: "https://jacksonochoa.page/en/", images: [ogImage("en", "Jackson Ochoa — software for schools, labs, kitchens, and servers")] },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
 };
@@ -23,7 +23,7 @@ const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     { "@type": "Person", name: "Jackson Ochoa", url: "https://jacksonochoa.page/en/", sameAs: [site.linkedin, site.github], jobTitle: "Medicine student and independent product engineer" },
-    { "@type": "WebSite", name: "Jackson Ochoa", url: "https://jacksonochoa.page/en/", description: "End-to-end web products for complex ideas and operations." },
+    { "@type": "WebSite", name: "Jackson Ochoa", url: "https://jacksonochoa.page/en/", description: "Software for schools, labs, kitchens, and servers." },
   ],
 };
 

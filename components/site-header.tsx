@@ -12,8 +12,8 @@ export function SiteHeader({ locale, currentPath }: SiteHeaderProps) {
     <header className="site-header">
       <div className="shell site-header__inner">
         <Link className="wordmark" href={getLocalizedPath(locale, "/")} aria-label={`${site.name} — home`}>
-          <span className="wordmark__mark">J<span>O</span></span>
           <span className="wordmark__name">Jackson Ochoa</span>
+          <span className="wordmark__tagline">{copy.tagline}</span>
         </Link>
         <nav className="site-nav" aria-label={locale === "es" ? "Navegación principal" : "Primary navigation"}>
           <Link href={`${getLocalizedPath(locale, "/")}#stage`}>{copy.nav.work}</Link>
