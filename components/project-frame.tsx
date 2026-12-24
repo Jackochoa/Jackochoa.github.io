@@ -7,7 +7,7 @@ const LAYERS: Record<ProjectCase["frame"], number> = { fan: 4, device: 2, window
 
 export function ProjectFrame({ project, eager = false, decorative = false }: { project: ProjectCase; eager?: boolean; decorative?: boolean }) {
   return (
-    <div className={`frame frame--${project.frame}`} aria-hidden={decorative || undefined}>
+    <div className={`frame frame--${project.frame} frame--${project.slug}`} aria-hidden={decorative || undefined}>
       {project.media.slice(0, LAYERS[project.frame]).map((media) => (
         // eslint-disable-next-line @next/next/no-img-element -- images.unoptimized is on for static export.
         <img key={media.path} src={media.path} alt={decorative ? "" : media.alt} style={{ aspectRatio: media.aspectRatio }} loading={eager ? "eager" : "lazy"} decoding="async" />

@@ -1,5 +1,5 @@
 import { stackGroups } from "@/lib/content";
-import { iconPath } from "@/lib/icons";
+import { iconMark } from "@/lib/icons";
 
 export const dynamic = "force-static";
 
@@ -9,9 +9,9 @@ export const dynamic = "force-static";
 export function GET() {
   const symbols = stackGroups
     .flatMap((group) => group.items)
-    .map((item) => ({ id: item.icon, path: iconPath(item.icon) }))
-    .filter((icon): icon is { id: string; path: string } => Boolean(icon.id && icon.path))
-    .map(({ id, path }) => `<symbol id="${id}" viewBox="0 0 24 24"><path d="${path}"/></symbol>`)
+    .map((item) => ({ id: item.icon, mark: iconMark(item.icon) }))
+    .filter((icon): icon is { id: string; mark: { viewBox: string; path: string } } => Boolean(icon.id && icon.mark))
+    .map(({ id, mark }) => `<symbol id="${id}" viewBox="${mark.viewBox}"><path fill-rule="evenodd" d="${mark.path}"/></symbol>`)
     .join("");
   return new Response(`<svg xmlns="http://www.w3.org/2000/svg">${symbols}</svg>`, {
     headers: { "Content-Type": "image/svg+xml" },

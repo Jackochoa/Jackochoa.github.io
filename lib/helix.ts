@@ -1,18 +1,17 @@
 import { stackGroups, type StackEntry } from "./content";
-import { iconPath } from "./icons";
+import { iconMark } from "./icons";
 
 /* Base pairs for the background helix, resolved on the server. Icons are
  * referenced by sprite id (see app/icons.svg/route.ts) so neither
  * `simple-icons` nor the path strings reach the client. */
 
-export type HelixBase = { name: string; icon: string | null; asset?: string; label: string };
+export type HelixBase = { name: string; icon: string | null; label: string };
 export type HelixRung = { left: HelixBase; right: HelixBase | null; color: string };
 
 function toBase(entry: StackEntry): HelixBase {
   return {
     name: entry.name,
-    icon: iconPath(entry.icon) ? entry.icon : null,
-    asset: entry.asset,
+    icon: iconMark(entry.icon) ? entry.icon : null,
     label: entry.badge ?? entry.name.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 4),
   };
 }

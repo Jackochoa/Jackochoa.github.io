@@ -1,12 +1,14 @@
 import * as icons from "simple-icons";
+import { brandMarks } from "./brand-marks";
 
 /* simple-icons is indexed dynamically by slug, which defeats tree-shaking and
  * pulls all ~3.4k icons into whatever bundle imports it. Keep this module out
  * of every client component's import graph: resolve paths on the server and
  * pass the resulting strings down as props. */
-export function iconPath(slug: string | null | undefined): string | null {
+export function iconMark(slug: string | null | undefined): { viewBox: string; path: string } | null {
   if (!slug) return null;
-  return (icons as Record<string, { path: string } | undefined>)[slug]?.path ?? null;
+  const path = (icons as Record<string, { path: string } | undefined>)[slug]?.path;
+  return path ? { viewBox: "0 0 24 24", path } : brandMarks[slug] ?? null;
 }
 
 /* simple-icons@16.27.0 ships no LinkedIn glyph — verified: no `siLinkedin`

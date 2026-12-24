@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getAlternateLocale, getEnglishPathFromSpanish, getLocalizedPath, getProject, getProjects, stackGroups, stackProof } from "./content";
 import type { ProjectCase } from "./content";
 import { ProjectSchema } from "./content.schema";
-import { iconPath } from "./icons";
+import { iconMark } from "./icons";
 
 describe("portfolio content", () => {
   it("matches the project schema in both locales", () => {
@@ -14,7 +14,7 @@ describe("portfolio content", () => {
   });
 
   it("keeps ordered, equivalent case studies in both locales", () => {
-    const expectedSlugs = ["kimiento", "microbiota-reports", "catering-erp", "server-watch", "e-grua", "mitocircos-studio", "rust-dashboard", "fungaplasmid"];
+    const expectedSlugs = ["kimiento", "microbiota-reports", "catering-erp", "campaign-platform", "server-watch", "medical-brigade", "restaurant-menu", "e-grua", "mitocircos-studio", "rust-dashboard", "fungaplasmid"];
     const enProjects = getProjects("en");
     const esProjects = getProjects("es");
 
@@ -68,7 +68,7 @@ describe("portfolio content", () => {
 
   it("never names clients or their patients in public copy", () => {
     const text = JSON.stringify([getProjects("en"), getProjects("es")]);
-    expect(text).not.toMatch(/dyanon|ukubiome|ukbiome|uku-|espinoza/i);
+    expect(text).not.toMatch(/dyanon|ukubiome|ukbiome|uku-|espinoza|holgu[ií]n|gente ?nueva|villamil|yapito|5ta ?pata/i);
   });
 
   it("keeps the expanded stack represented in the DNA and evidence map", () => {
@@ -85,11 +85,11 @@ describe("portfolio content", () => {
     expect(stackGroups.find((group) => group.label.en === "Scientific workflows")).toBeUndefined();
     const delivery = stackGroups.find((group) => group.label.en === "Delivery / collaboration");
     expect(delivery?.items.map((item) => item.name)).toEqual(expect.arrayContaining(["Docker", "Conda", "Mamba"]));
-    expect(items.filter((item) => item.icon === null).every((item) => Boolean(item.badge || item.asset))).toBe(true);
-    expect(items.find((item) => item.name === "Conda")).toMatchObject({ asset: "/conda-mark.svg" });
-    expect(items.find((item) => item.name === "Mamba")).toMatchObject({ asset: "/mamba-mark.png" });
+    expect(items.filter((item) => item.icon === null).every((item) => Boolean(item.badge))).toBe(true);
+    expect(items.find((item) => item.name === "Conda")).toMatchObject({ icon: "conda" });
+    expect(items.find((item) => item.name === "Mamba")).toMatchObject({ icon: "mamba" });
     expect(items.find((item) => item.name === "MySQL")).toMatchObject({ icon: "siMysql", declared: true });
-    expect(items.find((item) => item.name === "MSSQL")).toMatchObject({ badge: "MSSQL", declared: true });
+    expect(items.find((item) => item.name === "MSSQL")).toMatchObject({ icon: "mssql", declared: true });
     const stackNames = new Set(items.map((item) => item.name));
     for (const project of getProjects("en")) {
       expect(project.stack.every((item) => stackNames.has(item))).toBe(true);
@@ -101,7 +101,7 @@ describe("portfolio content", () => {
   it("keeps every declared Simple Icons reference resolvable", () => {
     const unresolved = stackGroups
       .flatMap((group) => group.items)
-      .filter((item) => item.icon !== null && iconPath(item.icon) === null)
+      .filter((item) => item.icon !== null && iconMark(item.icon) === null)
       .map((item) => item.name);
 
     expect(unresolved).toEqual([]);

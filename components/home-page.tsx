@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getCopy, getLocalizedPath, getProjects, stackGroups, type Locale, type ProjectCase, type StackEntry } from "@/lib/content";
 import { contactFallbacks } from "@/lib/contact";
-import { iconPath } from "@/lib/icons";
+import { iconMark } from "@/lib/icons";
 import { ChapterStage, type StageStep } from "./chapter-stage";
 import { ContactCta } from "./contact-cta";
 import { PageShell } from "./page-shell";
@@ -12,9 +12,9 @@ const stageCopy = {
   en: { label: "Work, skills, and process", work: "Work", skills: "Skills", process: "Process", open: "Read the case", all: "All projects", skillsData: "Services and data", skillsOps: "Delivery, servers, and AI", declared: "* I use it, but it is not part of these projects.", processLink: "The process in detail" },
 };
 
-const heroWall = [
+const heroPile = [
   { slug: "kimiento", image: "kimiento-school-today" },
-  { slug: "microbiota-reports", image: "microbiota-phone" },
+  { slug: "microbiota-reports", image: "microbiota-summary" },
   { slug: "catering-erp", image: "catering-erp-kitchen" },
   { slug: "server-watch", image: "server-watch-alert" },
 ];
@@ -31,7 +31,7 @@ export function HomePage({ locale }: { locale: Locale }) {
   const t = copy.home;
   const s = stageCopy[locale];
   // The list is ordered by relevance; the rest live on the work page.
-  const projects = getProjects(locale).slice(0, 4);
+  const projects = getProjects(locale).slice(0, 5);
   // Several skill panels: a single one does not fit a phone screen.
   const skillPanels = [stackGroups.slice(0, 3), stackGroups.slice(3, 5), stackGroups.slice(5)];
 
@@ -44,9 +44,9 @@ export function HomePage({ locale }: { locale: Locale }) {
   return (
     <PageShell locale={locale} currentPath={locale === "es" ? "/" : "/en/"}>
       <section className="hero">
-        <div className="shell">
-          <h1 className="reveal"><HeroTitle title={t.title} audiences={t.audiences} locale={locale} /></h1>
-          <div className="hero__row reveal reveal--delay">
+        <div className="shell hero__grid">
+          <div className="reveal">
+            <h1><HeroTitle title={t.title} audiences={t.audiences} locale={locale} /></h1>
             <p className="hero__intro">{t.intro} <Link className="text-link" href={getLocalizedPath(locale, "/about/")}>{t.aboutLink}</Link></p>
             <div className="hero__actions">
               <ContactCta locale={locale} label={t.primary} />
@@ -54,8 +54,8 @@ export function HomePage({ locale }: { locale: Locale }) {
             </div>
           </div>
           {/* Same destinations as the links in the title, so assistive tech and the keyboard skip them. */}
-          <div className="hero__wall reveal reveal--delay" aria-hidden="true">
-            {heroWall.map(({ slug, image }) => (
+          <div className="hero__pile reveal reveal--delay" aria-hidden="true">
+            {heroPile.map(({ slug, image }) => (
               <Link key={slug} className={`hero__tile audience--${slug}`} href={getLocalizedPath(locale, `/work/${slug}/`)} tabIndex={-1}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- images.unoptimized is on for static export. */}
                 <img src={`/images/${image}.webp`} alt="" decoding="async" />
@@ -140,11 +140,10 @@ function SkillsPanel({ title, locale, groups, note }: { title: string; locale: L
 }
 
 function StackIcon({ item }: { item: StackEntry }) {
-  const hasIcon = Boolean(iconPath(item.icon));
+  const hasIcon = Boolean(iconMark(item.icon));
   return (
     <span className="stack-item">
       {hasIcon ? <svg viewBox="0 0 24 24" aria-hidden="true"><use href={`/icons.svg#${item.icon}`} /></svg> : null}
-      {item.asset ? <svg viewBox="0 0 20 20" aria-hidden="true"><image href={item.asset} x="0" y="0" width="20" height="20" preserveAspectRatio="xMidYMid meet" /></svg> : null}
       {item.name}{item.declared ? "*" : null}
     </span>
   );
