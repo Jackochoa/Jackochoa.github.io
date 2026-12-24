@@ -1,16 +1,16 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import type { HelixBase, HelixRung } from "@/lib/helix";
+import { Fragment, memo, useEffect, useRef, useSyncExternalStore } from "react";
+import type { HelixBase } from "@/lib/helix";
+import { useChapter } from "@/lib/use-chapter";
 
-/* Constant background: a real double helix rendered as 2D-projected 3D math
- * (cos/sin per base, z-depth driving scale/opacity) rather than CSS 3D
- * transforms — that's what makes it read as an actual rotating molecule
- * instead of collapsing into a flat tangle. Base pairs are real stack icons,
- * colored per category, resolved server-side in `lib/helix.ts` and handed in
- * as props. It spins continuously on its own; scrolling adds extra turn AND
- * shifts the helix vertically, so different base pairs drift through view as
- * you read the page — scroll changes what you see, not just whether it moves.
+/* Constant background: a double helix drawn as projected 3D math (cos/sin per
+ * base, depth driving scale and opacity). It idles slowly, and scrolling turns
+ * it and moves it along the page.
+ *
+ * It is the stack of whatever is on screen: when a project takes over, the
+ * bases mutate into the tools that project uses. Only the icons change; the
+ * strand keeps its position and never restarts.
  * Static render (one frame) under prefers-reduced-motion. */
 
 const TWIST_PER_RUNG = (34.3 * Math.PI) / 180; // real B-DNA twist
@@ -18,24 +18,25 @@ const SPIN_SPEED = 0.00012; // rad/ms, idle rotation — scroll is the main driv
 const SCROLL_TURNS = 3; // full turns across the whole page
 const SCROLL_KICK = 0.0035; // extra rad per px of scroll velocity, decays with the easing
 const SCROLL_EASING_MS = 160; // inertia: how long the helix takes to catch up
-const VERTICAL_SPACING = 46;
-const HELIX_ICON_SCALE = 0.72; // keep the 24-unit brand path inside the r=13 badge
-const BADGE_RADIUS = 16; // r=13 badge at its largest z-scale, plus stroke
+const VERTICAL_SPACING = 54;
+const HELIX_ICON_SCALE = 0.84; // keep the 24-unit brand path inside the r=17 badge
+const BADGE_RADIUS = 21; // r=17 badge at its largest z-scale, plus stroke
 const MIN_GUTTER = 96; // narrower than this and there is no room beside the text
 const EDGE_RADIUS = 42; // sliver that runs along the margin when there is no gutter
 
-// The stack is repeated a few times so the helix reads as one long, continuous
-// strand instead of running out after a single pass.
-const REPEAT_COUNT = 4;
+// Fixed, so changing the bases never moves the strand.
+const RUNGS = Array.from({ length: 120 }, (_, i) => i);
 
 // The value never changes after hydration, so there is nothing to subscribe to.
 const subscribeNever = () => () => {};
 
-export function TechHelix({ basePairs }: { basePairs: HelixRung[] }) {
-  const rungs = useMemo(
-    () => Array.from({ length: REPEAT_COUNT }, () => basePairs).flat(),
-    [basePairs]
-  );
+type TechHelixProps = { bases: HelixBase[]; stacks?: Record<string, string[]>; tint?: string };
+
+export function TechHelix({ bases, stacks, tint }: TechHelixProps) {
+  const chapter = useChapter();
+  const stack = stacks?.[tint ?? chapter ?? ""];
+  const matching = stack ? bases.filter((base) => stack.includes(base.name)) : bases;
+  const strand = matching.length ? matching : bases;
   /* Every base pair is positioned from `useEffect`, so a server-rendered helix
    * is just a pile of icons in the corner until hydration — and ~230 KB of
    * inline SVG in every page's HTML. Render it after mount instead. */
@@ -89,25 +90,25 @@ export function TechHelix({ basePairs }: { basePairs: HelixRung[] }) {
     measure();
 
     // Reused across frames so a 60fps loop does not allocate two points per rung.
-    const pointsA = rungs.map(() => ({ x: 0, y: 0 }));
-    const pointsB = rungs.map(() => ({ x: 0, y: 0 }));
+    const pointsA = RUNGS.map(() => ({ x: 0, y: 0 }));
+    const pointsB = RUNGS.map(() => ({ x: 0, y: 0 }));
     // Last known depth order per rung; a swap only happens when this flips.
-    const aWasInFront: (boolean | undefined)[] = rungs.map(() => undefined);
+    const aWasInFront: (boolean | undefined)[] = RUNGS.map(() => undefined);
 
     const render = (spinAngle: number) => {
       const svg = svgRef.current;
       if (!svg) return;
 
       const scrollRatio = maxScroll > 0 ? smoothY / maxScroll : 0;
-      const span = (rungs.length - 1) * VERTICAL_SPACING;
+      const span = (RUNGS.length - 1) * VERTICAL_SPACING;
       // Travel stops short of both ends so the strand never runs out on screen.
       const travel = Math.max(0, span - height - VERTICAL_SPACING * 2);
       const verticalOffset = (scrollRatio - 0.5) * travel;
       const centerY = height * 0.5 + verticalOffset;
       const totalAngle = spinAngle + scrollRatio * Math.PI * 2 * SCROLL_TURNS;
 
-      rungs.forEach((rung, i) => {
-        const y = centerY + (i - (rungs.length - 1) / 2) * VERTICAL_SPACING;
+      RUNGS.forEach((i) => {
+        const y = centerY + (i - (RUNGS.length - 1) / 2) * VERTICAL_SPACING;
         const a = i * TWIST_PER_RUNG + totalAngle;
         const xA = centerX + Math.cos(a) * radius;
         const zA = Math.sin(a);
@@ -196,7 +197,7 @@ export function TechHelix({ basePairs }: { basePairs: HelixRung[] }) {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
     };
-  }, [rungs, mounted]);
+  }, [mounted]);
 
   if (!mounted) return <div className="tech-helix" aria-hidden="true" />;
 
@@ -206,32 +207,17 @@ export function TechHelix({ basePairs }: { basePairs: HelixRung[] }) {
         <path ref={strandARef} className="tech-helix__strand" />
         <path ref={strandBRef} className="tech-helix__strand" />
         <g>
-          {rungs.map((rung, i) => (
-            <line
-              key={`rung-${i}-${rung.left.name}`}
-              ref={(el) => { lineRefs.current[i] = el; }}
-              className="tech-helix__bond"
-              style={{ stroke: rung.color }}
-            />
+          {RUNGS.map((i) => (
+            <line key={i} ref={(el) => { lineRefs.current[i] = el; }} className="tech-helix__bond" />
           ))}
         </g>
         {/* Each pair is emitted adjacent so depth ordering is a swap between two
             siblings rather than a re-append of the whole layer. */}
         <g ref={layerRef}>
-          {rungs.map((rung, i) => (
-            <Fragment key={`pair-${i}-${rung.left.name}`}>
-              <HelixBadge
-                refCb={(el) => { badgeARefs.current[i] = el; }}
-                base={rung.left}
-                color={rung.color}
-              />
-              {rung.right ? (
-                <HelixBadge
-                  refCb={(el) => { badgeBRefs.current[i] = el; }}
-                  base={rung.right}
-                  color={rung.color}
-                />
-              ) : null}
+          {RUNGS.map((i) => (
+            <Fragment key={i}>
+              <g ref={(el) => { badgeARefs.current[i] = el; }}><Base base={strand[(i * 2) % strand.length]} delay={i % 12} /></g>
+              <g ref={(el) => { badgeBRefs.current[i] = el; }}><Base base={strand[(i * 2 + 1) % strand.length]} delay={i % 12} /></g>
             </Fragment>
           ))}
         </g>
@@ -240,17 +226,14 @@ export function TechHelix({ basePairs }: { basePairs: HelixRung[] }) {
   );
 }
 
-function HelixBadge({ refCb, base, color }: { refCb: (el: SVGGElement | null) => void; base: HelixBase; color: string }) {
+/* Keyed by tool, so a base that changes is a new node and plays its entrance. */
+const Base = memo(function Base({ base, delay }: { base: HelixBase; delay: number }) {
   return (
-    <g ref={refCb} className="tech-helix__badge">
-      <circle r="13" style={{ stroke: color }} />
-      {base.icon ? (
-        <g transform={`scale(${HELIX_ICON_SCALE}) translate(-12, -12)`}>
-          <use href={`/icons.svg#${base.icon}`} width="24" height="24" style={{ fill: color }} />
-        </g>
-      ) : (
-        <text x="0" y="0" textAnchor="middle" dominantBaseline="central" style={{ fill: color }}>{base.label}</text>
-      )}
+    <g key={base.name} className="tech-helix__badge" style={{ "--base": base.color, animationDelay: `${delay * 35}ms` } as React.CSSProperties}>
+      <circle r="17" />
+      <g transform={`scale(${HELIX_ICON_SCALE}) translate(-12, -12)`}>
+        <use href={`/icons.svg#${base.icon}`} width="24" height="24" />
+      </g>
     </g>
   );
-}
+});

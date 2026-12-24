@@ -1,13 +1,19 @@
-/* Design system. Neutral paper and ink; the only colour is the active chapter's
- * tint. Headings use --font-display, everything else --font-sans. 8px grid.
- * Contrast ratios below are against --bg. */
+/* Design system. Paper and ink until a project takes over: then the whole page
+ * takes that project's palette (see "Palettes"). Headings use --font-display,
+ * everything else --font-sans. 8px grid. Contrast ratios are against --bg. */
+
+/* Registered so a palette change fades instead of jumping. Do not also put a
+ * `color` transition on elements that use these: it restarts on every frame and
+ * the old colour lingers. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #F7F7F5; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #161616; }
+@property --on-accent { syntax: "<color>"; inherits: true; initial-value: #FFFFFF; }
+@property --text-strong { syntax: "<color>"; inherits: true; initial-value: #161616; }
+@property --text-mid { syntax: "<color>"; inherits: true; initial-value: #4A4A47; }
+@property --text-dim { syntax: "<color>"; inherits: true; initial-value: #6B6B67; }
 
 :root {
-  /* Neutral everywhere. The only colour is the active chapter's tint, which the
-   * home stage publishes on <html data-chapter>; it recolours the helix, the
-   * progress ticks, and the accent at once. Each chapter has two values: the
-   * tint for decoration and a darker accent that passes AA as text and as a
-   * white-label button. */
+  transition: --bg 600ms, --accent 600ms, --on-accent 600ms, --text-strong 600ms, --text-mid 600ms, --text-dim 600ms;
 
   /* --- Surfaces ------------------------------------------------------- */
   --bg:            #F7F7F5;
@@ -23,17 +29,13 @@
   --text-dim:    #6B6B67;  /* ~5.0:1 */
   --text-invert: #EDEDEA;
 
-  /* --- Accent: ink until a chapter takes over ------------------------- */
+  /* --- Accent: ink until a palette takes over ------------------------- */
   --accent:        #161616;
-  --accent-hover:  #000000;
-  --accent-soft:   rgba(22, 22, 22, 0.06);
+  --on-accent:     #FFFFFF;
+  --accent-hover:  color-mix(in srgb, var(--accent) 82%, black);
+  --accent-soft:   color-mix(in srgb, var(--accent) 9%, transparent);
   --accent-bright: #FFFFFF;  /* on dark surfaces */
-  --helix-tint:    #8A8A86;
-
-  /* --- Chapter tints (Briquette's family, shifted) -------------------- */
-  --tint-work:    #C26A2E;
-  --tint-skills:  #2A8C80;
-  --tint-process: #3F64A0;
+  --helix-tint:    var(--accent);
 
   /* --- Status ---------------------------------------------------------- */
   --ok:   #15803D;
@@ -69,6 +71,34 @@
   --motion-fast: 120ms;
   --motion-base: 240ms;
   --easing: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* --- Palettes ----------------------------------------------------------
+ * chapter-stage.tsx publishes the step on screen on <html data-chapter>; case
+ * pages set data-tint on <main>. Every accent passes AA as text on its wash.
+ * The two products that live in a terminal turn the page dark. */
+:root[data-chapter="kimiento"], :root:has(main[data-tint="kimiento"]) { --accent: #A3461A; --bg: #FBE6D8; }
+:root[data-chapter="microbiota-reports"], :root:has(main[data-tint="microbiota-reports"]) { --accent: #1F4F7D; --bg: #DCE9F5; }
+:root[data-chapter="catering-erp"], :root:has(main[data-tint="catering-erp"]) { --accent: #4A2BA3; --bg: #E7DFF9; }
+:root[data-chapter="campaign-platform"], :root:has(main[data-tint="campaign-platform"]) { --accent: #0B6B5E; --bg: #D3EFE7; }
+:root[data-chapter="medical-brigade"], :root:has(main[data-tint="medical-brigade"]) { --accent: #0B6278; --bg: #D8EDF3; }
+:root[data-chapter="restaurant-menu"], :root:has(main[data-tint="restaurant-menu"]) { --accent: #9A2F63; --bg: #FBE0EC; }
+:root[data-chapter="e-grua"], :root:has(main[data-tint="e-grua"]) { --accent: #9C4310; --bg: #FDE6D0; }
+:root[data-chapter="mitocircos-studio"], :root:has(main[data-tint="mitocircos-studio"]) { --accent: #4B5E14; --bg: #EBF1D3; }
+:root[data-chapter="fungaplasmid"], :root:has(main[data-tint="fungaplasmid"]) { --accent: #5B3F9A; --bg: #ECE6F8; }
+:root[data-chapter="skills-1"], :root:has(main[data-tint="skills-1"]) { --accent: #7A4F00; --bg: #FFEFBF; }
+:root[data-chapter="skills-2"], :root:has(main[data-tint="skills-2"]) { --accent: #A0305A; --bg: #FBDDE7; }
+:root[data-chapter="skills-3"], :root:has(main[data-tint="skills-3"]) { --accent: #274BB5; --bg: #DEE7FC; }
+:root[data-chapter="process"], :root:has(main[data-tint="process"]) { --accent: #4B5E14; --bg: #E9F1C9; }
+:root[data-chapter="server-watch"], :root:has(main[data-tint="server-watch"]) { --accent: #4ADE9A; --bg: #0E1714; --surface: #1A2621; --surface-2: #1A2621; }
+:root[data-chapter="rust-dashboard"], :root:has(main[data-tint="rust-dashboard"]) { --accent: #F59A6B; --bg: #191310; --surface: #2A1F19; --surface-2: #2A1F19; }
+:is(:root[data-chapter="server-watch"], :root:has(main[data-tint="server-watch"]), :root[data-chapter="rust-dashboard"], :root:has(main[data-tint="rust-dashboard"])) {
+  --on-accent: #0E1210; --text-strong: #F2F4F1; --text-mid: #BFC7C1; --text-dim: #98A29B;
+  --border: rgba(255, 255, 255, 0.16); --border-strong: rgba(255, 255, 255, 0.4);
+}
+:root:is([data-chapter], :has(main[data-tint])) { --helix-on: var(--accent); }
+:root[data-chapter="kimiento"], :root:has(main[data-tint="kimiento"]), :root[data-chapter="microbiota-reports"], :root:has(main[data-tint="microbiota-reports"]), :root[data-chapter="catering-erp"], :root:has(main[data-tint="catering-erp"]), :root[data-chapter="campaign-platform"], :root:has(main[data-tint="campaign-platform"]), :root[data-chapter="medical-brigade"], :root:has(main[data-tint="medical-brigade"]), :root[data-chapter="restaurant-menu"], :root:has(main[data-tint="restaurant-menu"]), :root[data-chapter="e-grua"], :root:has(main[data-tint="e-grua"]), :root[data-chapter="mitocircos-studio"], :root:has(main[data-tint="mitocircos-studio"]), :root[data-chapter="fungaplasmid"], :root:has(main[data-tint="fungaplasmid"]), :root[data-chapter="skills-1"], :root:has(main[data-tint="skills-1"]), :root[data-chapter="skills-2"], :root:has(main[data-tint="skills-2"]), :root[data-chapter="skills-3"], :root:has(main[data-tint="skills-3"]), :root[data-chapter="process"], :root:has(main[data-tint="process"]) {
+  --text-dim: #5A5A56; --border: color-mix(in srgb, var(--accent) 22%, var(--bg)); --border-strong: color-mix(in srgb, var(--accent) 45%, var(--bg));
 }
 
 /* --- Reset / base ---------------------------------------------------- */
@@ -108,47 +138,34 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body-fallback); text-w
     border-color var(--motion-fast) var(--easing), transform var(--motion-fast) var(--easing);
 }
 .button:hover, .button:focus-visible { transform: translateY(-1px); }
-.button--primary { background: var(--accent); color: #FFFFFF; }
+.button--primary { background: var(--accent); color: var(--on-accent); }
 .button--primary:hover, .button--primary:focus-visible { background: var(--accent-hover); }
 .button--ghost { border-color: var(--border-strong); color: var(--text-strong); }
 .button--ghost:hover, .button--ghost:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
 
-/* --- Header --------------------------------------------------------- */
-.site-header {
-  position: sticky; top: 0; z-index: 10;
-  padding: 1rem 0; border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 96%, transparent);
-  backdrop-filter: blur(12px);
-}
+/* --- Header ---------------------------------------------------------
+ * A solid band in the colour of what is on screen. The line next to the name
+ * says what that is. */
+.site-header { position: sticky; top: 0; z-index: 10; padding: 0.85rem 0; background: var(--accent); color: var(--on-accent); }
 .site-header__inner { display: flex; align-items: center; gap: 1.5rem; }
 .wordmark { display: inline-flex; align-items: baseline; gap: 0.7rem; min-width: max-content; }
-.wordmark__name { font-family: var(--font-display), var(--font-body-fallback); font-size: 1.35rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
-.wordmark__tagline { color: var(--text-dim); font-size: var(--type-body-sm); }
+.wordmark__name { font-family: var(--font-display), var(--font-body-fallback); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.wordmark__tagline { font-size: 0.95rem; opacity: 0.85; animation: header-now 420ms var(--easing); }
+@keyframes header-now { from { opacity: 0; transform: translateY(0.6rem); } }
 .site-nav {
   display: flex; align-items: center; justify-content: flex-end;
-  gap: clamp(0.8rem, 2vw, 1.6rem); margin-left: auto;
-  color: var(--text-mid); font-size: 0.875rem; font-weight: 500;
+  gap: clamp(0.8rem, 2vw, 1.6rem); margin-left: auto; font-size: 0.9rem; font-weight: 500;
 }
-.site-nav a, .language-switcher, .footer-links a { transition: color var(--motion-fast) var(--easing); }
-.site-nav a:hover, .site-nav a:focus-visible,
-.language-switcher:hover, .language-switcher:focus-visible,
-.footer-links a:hover, .footer-links a:focus-visible { color: var(--accent); }
-.site-nav__cta { color: var(--text-strong); font-weight: 600; }
-.site-header__social {
-  display: grid; place-items: center; width: 1.75rem; height: 1.75rem;
-  color: var(--text-dim); transition: color var(--motion-fast) var(--easing);
-}
-.site-header__social:hover, .site-header__social:focus-visible { color: var(--accent); }
-.site-header__social svg { width: 1.05rem; height: 1.05rem; fill: currentColor; }
-.language-switcher {
-  display: inline-flex; align-items: center; gap: 0.35rem;
-  color: var(--text-dim); font-size: 0.7rem; white-space: nowrap;
-}
-.language-switcher > span:first-child {
-  display: grid; place-items: center; width: 1.6rem; height: 1.6rem;
-  border: 1px solid var(--border); border-radius: 50%;
-  color: var(--text-strong); font-size: 0.58rem; font-weight: 700;
-}
+.site-nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+.site-nav .site-nav__cta { padding: 0.5rem 1rem; border-radius: 999px; background: var(--on-accent); color: var(--accent); font-weight: 600; }
+.site-header__social { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; }
+.site-header__social svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+.language-switcher { display: inline-flex; gap: 0.5rem; }
+.language-switcher a { display: block; width: 1.75rem; height: 1.75rem; border-radius: 50%; opacity: 0.55; transition: opacity var(--motion-base) var(--easing), transform var(--motion-base) var(--easing); }
+.language-switcher a:hover, .language-switcher a:focus-visible { opacity: 1; transform: scale(1.1); }
+.language-switcher a[aria-current] { opacity: 1; box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px var(--on-accent); }
+.language-switcher svg { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.site-header :focus-visible { outline-color: var(--on-accent); }
 
 /* --- Hero ------------------------------------------------------------
  * The title names who the work is for. Each audience takes the colour of its
@@ -202,36 +219,24 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body-fallback); text-w
  * helix instead of collapsing into a flat tangle once rotation adds up. */
 .tech-helix {
   position: fixed; inset: 0; z-index: -1; overflow: hidden;
-  pointer-events: none; opacity: 0.8;
+  pointer-events: none;
 }
 .tech-helix__svg { width: 100%; height: 100%; display: block; }
 /* Below ~1280px there is no gutter beside the content column — the page margin
  * is 16-24px — so the strand runs along the edge and unavoidably grazes it by
  * about 30px. Drop it to a texture at that point rather than hiding it, and
  * keep this independent of the breakpoint below: tablets need it too. */
-.tech-helix__svg--edge { opacity: 0.4; }
-.tech-helix__strand {
-  fill: none; stroke: var(--helix-tint, var(--border-strong)); stroke-width: 1.5;
-  transition: stroke 600ms var(--easing);
-}
-/* chapter-stage.tsx publishes the active chapter on <html data-chapter>. */
-:root[data-chapter="work"]    { --helix-tint: var(--tint-work);    --accent: #A3541F; --accent-hover: #87441A; --accent-soft: rgba(194, 106, 46, 0.10); }
-:root[data-chapter="skills"]  { --helix-tint: var(--tint-skills);  --accent: #1F6F65; --accent-hover: #175A52; --accent-soft: rgba(42, 140, 128, 0.10); }
-:root[data-chapter="process"] { --helix-tint: var(--tint-process); --accent: #3F64A0; --accent-hover: #32508A; --accent-soft: rgba(63, 100, 160, 0.10); }
-.tech-helix__badge circle, .tech-helix__bond { transition: stroke 600ms var(--easing); }
-.tech-helix__badge path, .tech-helix__badge use, .tech-helix__badge text { transition: fill 600ms var(--easing); }
-.button--primary, .text-link { transition: background 600ms var(--easing), color 600ms var(--easing); }
-.tech-helix__bond { stroke-width: 1.5; stroke-dasharray: 3 4; }
-.tech-helix__badge circle {
-  fill: var(--bg); stroke-width: 1.5;
-}
-.tech-helix__badge text {
- 
-  font-size: 4.6px; font-weight: 700; letter-spacing: -0.04em;
-}
-@media (max-width: 900px) {
-  .tech-helix { opacity: 0.34; }
-}
+.tech-helix__svg--edge { opacity: 0.38; }
+@media (max-width: 900px) { .tech-helix__svg--edge { opacity: 0.2; } }
+.tech-helix__strand { fill: none; stroke: var(--helix-on, var(--border-strong)); stroke-width: 3; }
+.tech-helix__bond { stroke: var(--helix-on, var(--border-strong)); stroke-width: 2; }
+/* Outlined and coloured by kind of tool on neutral pages; solid in the colour
+ * of the project when one is on screen. */
+.tech-helix__badge { animation: helix-mutate 520ms var(--easing) backwards; }
+.tech-helix__badge circle { fill: var(--helix-on, var(--bg)); stroke: var(--helix-on, var(--base)); stroke-width: 2; }
+.tech-helix__badge use { fill: var(--helix-off, var(--base)); }
+:root:is([data-chapter], :has(main[data-tint])) { --helix-off: var(--on-accent); }
+@keyframes helix-mutate { from { transform: scale(0) rotate(-120deg); } }
 
 /* --- About ---------------------------------------------------------- */
 .about-band { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
@@ -269,21 +274,25 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body-fallback); text-w
 .frame--device img:nth-child(1) { width: 100%; left: 6%; top: 8%; }
 .frame--device img:nth-child(2) { width: 27%; right: 5%; bottom: -6%; z-index: 1; border: 4px solid #14283C; border-radius: 18px; }
 
-.frame--campaign-platform { background: #CDE8E1; }
-.frame--restaurant-menu { background: #FBE9C9; }
+.frame--campaign-platform { background: #63BFAB; }
+.frame--restaurant-menu { background: #FFCF5C; }
+
+.frame--kimiento { background: #E39A74; }
+.frame--microbiota-reports { background: #7FA9CE; }
+.frame--medical-brigade { background: #6FB4C8; }
 
 /* Desktop system: one window behind the other. */
-.frame--windows { background: #CFC4EA; }
+.frame--windows { background: #9F8ADF; }
 .frame--windows img { box-shadow: 0 10px 30px rgba(46, 27, 110, 0.22); }
 .frame--windows img:nth-child(1) { width: 88%; left: -4%; bottom: 5%; z-index: 1; }
 .frame--windows img:nth-child(2) { width: 78%; right: -10%; top: 6%; }
 
 /* A single screen, large, off the right edge. */
-.frame--bleed { background: color-mix(in srgb, var(--tint-work) 22%, var(--bg)); }
+.frame--bleed { background: #F0C9AE; }
 .frame--bleed img { width: 118%; left: 7%; top: 50%; transform: translateY(-50%); }
 
 /* The terminal is the frame. */
-.frame--terminal { background: #14171C; }
+.frame--terminal { background: #14171C; border: 1px solid rgba(255, 255, 255, 0.18); }
 .frame--terminal img { width: 100%; min-width: 34rem; left: 0; top: 50%; transform: translateY(-50%); border-radius: 0; }
 
 .frame--phone { background: #F3C9B4; }
@@ -317,7 +326,6 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body-fallback); text-w
 .stage__chapter {
   display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0;
   border: 0; background: none; color: var(--text-dim); font: inherit; font-size: var(--type-body-sm); cursor: pointer;
-  transition: color var(--motion-fast) var(--easing);
 }
 .stage__chapter:hover, .stage__chapter.is-current { color: var(--text-strong); }
 .stage__chapter.is-current { font-weight: 600; }
@@ -347,6 +355,14 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body-fallback); text-w
 .text-link--quiet { color: var(--text-mid); font-weight: 500; }
 .stage-project__stack { margin: 1.25rem 0 0; color: var(--text-dim); font-size: var(--type-body-sm); }
 
+/* Projects take turns on each side, so the eye crosses the page. */
+@media (min-width: 801px) {
+  .stage__panel:nth-child(even) .stage-project { grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.76fr); grid-template-areas: "media body"; }
+  .stage__panel:nth-child(even) { transform: translateX(-3rem); }
+  .stage__panel:nth-child(odd) { transform: translateX(3rem); }
+  .stage__panel.is-active { transform: none; }
+}
+
 .stage-skills h2, .stage-process h2 {
   max-width: 22ch; margin: 0 0 clamp(1rem, 3vh, 2rem);
   font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1;
@@ -364,11 +380,17 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body-fallback); text-w
 .stack-item { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--text-mid); font-size: var(--type-body-sm); font-weight: 500; }
 .stack-item svg { width: 18px; height: 18px; fill: currentColor; flex: none; transition: transform var(--motion-base) var(--easing); }
 @media (hover: hover) {
-  .stack-item { transition: color var(--motion-base) var(--easing); }
   .stage-skills .stack-item:hover { color: var(--accent); }
   .stack-item:hover svg { transform: scale(1.3) rotate(-6deg); }
 }
 
+@media (min-width: 1101px) and (min-height: 821px) {
+  .stage-skills dd { gap: 0.6rem; }
+  .stage-skills .stack-item { flex-direction: column; justify-content: center; gap: 0.5rem; min-width: 6.4rem; padding: 0.8rem 0.6rem 0.65rem; border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 9%, var(--bg)); font-size: 0.85rem; }
+  .stage-skills .stack-item svg { width: 34px; height: 34px; }
+  .stage-skills .stack-item:hover { background: var(--accent); color: var(--on-accent); }
+  .stage-skills .stack-item:hover svg { color: var(--on-accent); }
+}
 .stage-skills__note { margin: 1rem 0 0; color: var(--text-dim); font-size: var(--type-body-sm); }
 
 .stage-process__intro { max-width: 36rem; margin: -0.5rem 0 clamp(1rem, 3vh, 2rem); color: var(--text-mid); }
@@ -593,7 +615,6 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body-fallback); text-w
   .work-grid { grid-template-columns: 1fr; }
   .site-nav { font-size: 0.8rem; }
   .wordmark__tagline { display: none; }
-  .language-switcher > span:last-child { display: none; }
   .next-case { flex-direction: column; align-items: flex-start; }
   .case-media { columns: 1; }
 }

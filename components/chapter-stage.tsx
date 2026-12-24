@@ -2,7 +2,7 @@
 
 import { Children, type ReactNode, useEffect, useRef, useState } from "react";
 
-export type StageStep = { chapter: string; tint: string };
+export type StageStep = { chapter: string; tint: string; label: string };
 
 /* A tall section with a sticky stage inside: native scroll advances the steps
  * and the content changes in place, while the background helix keeps turning.
@@ -40,8 +40,11 @@ export function ChapterStage({ steps, label, children }: { steps: StageStep[]; l
       const index = Math.min(steps.length - 1, Math.max(0, Math.floor(progress * steps.length)));
       setActive(index);
       // Colour only while the stage is pinned; everywhere else stays neutral.
-      if (rect.top <= headerHeight + 1 && rect.bottom >= window.innerHeight) root.dataset.chapter = steps[index].tint;
-      else delete root.dataset.chapter;
+      const step = rect.top <= headerHeight + 1 && rect.bottom >= window.innerHeight ? steps[index] : undefined;
+      if (root.dataset.chapter === step?.tint) return;
+      // The label goes first: listeners wake up on data-chapter.
+      if (step) { root.dataset.chapterLabel = step.label; root.dataset.chapter = step.tint; }
+      else { delete root.dataset.chapterLabel; delete root.dataset.chapter; }
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
 
@@ -52,6 +55,7 @@ export function ChapterStage({ steps, label, children }: { steps: StageStep[]; l
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      delete root.dataset.chapterLabel;
       delete root.dataset.chapter;
     };
   }, [steps]);

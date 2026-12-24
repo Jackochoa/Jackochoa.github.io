@@ -15,7 +15,7 @@ export function CasePage({ locale, slug }: { locale: Locale; slug: string }) {
     live: "Visit the site", scope: "Scope", status: "Status", type: "Project type", role: "Role", stack: "Stack", services: "Services", architecture: "Architecture", privacy: "Privacy", problem: "The problem", decisions: "Decisions", evidence: "Evidence", learning: "What I learned", media: "Screenshots", next: "Next case", all: "All work", talk: "Working on something similar?", contact: "Start a conversation",
   };
 
-  return <PageShell locale={locale} currentPath={getLocalizedPath(locale, `/work/${slug}/`)}>
+  return <PageShell locale={locale} currentPath={getLocalizedPath(locale, `/work/${slug}/`)} tint={slug} stacks={{ [slug]: project.stack }}>
     <article>
       <header className="case-hero"><div className="shell"><div className="case-hero__grid"><div><h1>{project.title}</h1><p className="case-hero__summary">{project.summary}</p>{project.liveUrl ? <a className="button button--ghost case-hero__live" href={project.liveUrl} target="_blank" rel="noreferrer" data-umami-event="live_site">{labels.live}</a> : null}</div><div className="case-cover"><ProjectFrame project={project} eager /></div></div>
         <dl className="case-meta"><Meta label={labels.status} value={project.status} /><Meta label={labels.type} value={project.projectType} /><Meta label={labels.role} value={project.role} /><Meta label={labels.scope} value={project.scope} /><Meta label={labels.stack} value={project.stack.join(" · ")} /></dl>

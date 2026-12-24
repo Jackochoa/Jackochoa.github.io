@@ -21,13 +21,15 @@ The site is a static export (`out/`). A push to `main` deploys to GitHub Pages; 
 - **`project.frame` picks how the captures are composed** (`components/project-frame.tsx`): a fan of windows, a computer with a phone, terminal, phone, and so on. It uses the first one or two `media` entries, so order them accordingly in both locales.
 - **Project order is relevance order.** The home shows the first five; `/proyectos/` and `/en/work/` show all.
 - **Icons come from a sprite** (`app/icons.svg/route.ts`). Never import `simple-icons` in a client component: it adds megabytes to the bundle.
-- **Helix** (`components/tech-helix.tsx`): fixed background on every page, driven by scroll, positioned by writing SVG attributes from one animation loop. It must cover the viewport at both ends of the scroll.
-- **Chapter stage** (`components/chapter-stage.tsx`): sticky section on the home; native scroll swaps the panels. It publishes the active chapter on `<html data-chapter>`, and `globals.css` turns that into the tint for the helix, accents, and capture frames.
+- **Helix** (`components/tech-helix.tsx`): fixed background on every page, driven by scroll, positioned by writing SVG attributes from one animation loop. Its bases become the tools of whatever is on screen (`stacks` prop of `PageShell`); only the icons change, never the strand. It must cover the viewport at both ends of the scroll.
+- **Chapter stage** (`components/chapter-stage.tsx`): sticky section on the home; native scroll swaps the panels. It publishes the step on screen on `<html data-chapter data-chapter-label>`; the header and the helix read it through `lib/use-chapter.ts`.
+- **Palettes** (`app/globals.css`): one per project, skills panel, and process. `data-chapter` applies them on the home and `data-tint` on `<main>` on case pages. A new project needs one; `content.test.ts` checks that it exists and passes AA.
 
 ## Design rules
 
 - Keep the helix constant and scroll-driven. No hover or click interactions on it, and never intercept wheel or touch.
-- Neutral paper and ink. Colour comes from the active chapter's tint and from project frames, whose backgrounds match the capture they hold.
+- Paper and ink until a project is on screen; then the whole page takes its palette. Do not add `color` transitions to elements that use palette variables: they lag behind the fade.
+- Every stack entry has an icon. Tools without an official logo use the closest official one (Axum uses Tokio's).
 - Styling is hand-written CSS with tokens in `app/globals.css`. Headings use `--font-display`, everything else `--font-sans`.
 - The stage pin has `overflow: hidden`, so content that does not fit is unreachable. After changing a panel, check 360x640, 390x844, 1280x640, and 1440x900.
 - No eyebrow labels above headings, decorative arrows or glyphs, or section numbers.

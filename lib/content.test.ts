@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getAlternateLocale, getEnglishPathFromSpanish, getLocalizedPath, getProject, getProjects, stackGroups, stackProof } from "./content";
 import type { ProjectCase } from "./content";
@@ -85,7 +86,6 @@ describe("portfolio content", () => {
     expect(stackGroups.find((group) => group.label.en === "Scientific workflows")).toBeUndefined();
     const delivery = stackGroups.find((group) => group.label.en === "Delivery / collaboration");
     expect(delivery?.items.map((item) => item.name)).toEqual(expect.arrayContaining(["Docker", "Conda", "Mamba"]));
-    expect(items.filter((item) => item.icon === null).every((item) => Boolean(item.badge))).toBe(true);
     expect(items.find((item) => item.name === "Conda")).toMatchObject({ icon: "conda" });
     expect(items.find((item) => item.name === "Mamba")).toMatchObject({ icon: "mamba" });
     expect(items.find((item) => item.name === "MySQL")).toMatchObject({ icon: "siMysql", declared: true });
@@ -101,7 +101,7 @@ describe("portfolio content", () => {
   it("keeps every declared Simple Icons reference resolvable", () => {
     const unresolved = stackGroups
       .flatMap((group) => group.items)
-      .filter((item) => item.icon !== null && iconMark(item.icon) === null)
+      .filter((item) => iconMark(item.icon) === null)
       .map((item) => item.name);
 
     expect(unresolved).toEqual([]);
@@ -121,5 +121,23 @@ describe("portfolio content", () => {
   it("exposes only the two supported locales", () => {
     expect(getAlternateLocale("en")).toBe("es");
     expect(getAlternateLocale("es")).toBe("en");
+  });
+});
+
+describe("palettes", () => {
+  const css = readFileSync("app/globals.css", "utf8");
+  const luminance = (hex: string) => {
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+    return (light + 0.05) / (dark + 0.05);
+  };
+
+  it.each([...getProjects("es").map(({ slug }) => slug), "skills-1", "skills-2", "skills-3", "process"])("%s has a palette whose accent passes AA", (name) => {
+    const match = css.match(new RegExp(`data-chapter="${name}"\\][^{]*\\{ --accent: #(\\w{6}); --bg: #(\\w{6})`));
+    expect(match).not.toBeNull();
+    expect(contrast(match![1], match![2])).toBeGreaterThanOrEqual(4.5);
   });
 });

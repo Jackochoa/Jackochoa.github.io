@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCopy, getLocalizedPath, type Locale } from "@/lib/content";
 import { linkedinPath } from "@/lib/icons";
 import { site } from "@/lib/site";
+import { HeaderNow } from "./header-now";
 import { LanguageSwitcher } from "./language-switcher";
 
 type SiteHeaderProps = { locale: Locale; currentPath: string };
@@ -13,7 +14,7 @@ export function SiteHeader({ locale, currentPath }: SiteHeaderProps) {
       <div className="shell site-header__inner">
         <Link className="wordmark" href={getLocalizedPath(locale, "/")} aria-label={`${site.name} — home`}>
           <span className="wordmark__name">Jackson Ochoa</span>
-          <span className="wordmark__tagline">{copy.tagline}</span>
+          <HeaderNow idle={copy.tagline} />
         </Link>
         <nav className="site-nav" aria-label={locale === "es" ? "Navegación principal" : "Primary navigation"}>
           <Link href={`${getLocalizedPath(locale, "/")}#stage`}>{copy.nav.work}</Link>

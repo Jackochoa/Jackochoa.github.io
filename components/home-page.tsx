@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getCopy, getLocalizedPath, getProjects, stackGroups, type Locale, type ProjectCase, type StackEntry } from "@/lib/content";
 import { contactFallbacks } from "@/lib/contact";
-import { iconMark } from "@/lib/icons";
 import { ChapterStage, type StageStep } from "./chapter-stage";
 import { ContactCta } from "./contact-cta";
 import { PageShell } from "./page-shell";
@@ -36,13 +35,17 @@ export function HomePage({ locale }: { locale: Locale }) {
   const skillPanels = [stackGroups.slice(0, 3), stackGroups.slice(3, 5), stackGroups.slice(5)];
 
   const steps: StageStep[] = [
-    ...projects.map(() => ({ chapter: s.work, tint: "work" })),
-    ...skillPanels.map(() => ({ chapter: s.skills, tint: "skills" })),
-    { chapter: s.process, tint: "process" },
+    ...projects.map(({ slug, title }) => ({ chapter: s.work, tint: slug, label: title })),
+    ...skillPanels.map((_, i) => ({ chapter: s.skills, tint: `skills-${i + 1}`, label: s.skills })),
+    { chapter: s.process, tint: "process", label: s.process },
   ];
+  const stacks = Object.fromEntries([
+    ...projects.map(({ slug, stack }) => [slug, stack]),
+    ...skillPanels.map((groups, i) => [`skills-${i + 1}`, groups.flatMap((group) => group.items.map((item) => item.name))]),
+  ]);
 
   return (
-    <PageShell locale={locale} currentPath={locale === "es" ? "/" : "/en/"}>
+    <PageShell locale={locale} currentPath={locale === "es" ? "/" : "/en/"} stacks={stacks}>
       <section className="hero">
         <div className="shell hero__grid">
           <div className="reveal">
@@ -140,10 +143,9 @@ function SkillsPanel({ title, locale, groups, note }: { title: string; locale: L
 }
 
 function StackIcon({ item }: { item: StackEntry }) {
-  const hasIcon = Boolean(iconMark(item.icon));
   return (
     <span className="stack-item">
-      {hasIcon ? <svg viewBox="0 0 24 24" aria-hidden="true"><use href={`/icons.svg#${item.icon}`} /></svg> : null}
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href={`/icons.svg#${item.icon}`} /></svg>
       {item.name}{item.declared ? "*" : null}
     </span>
   );

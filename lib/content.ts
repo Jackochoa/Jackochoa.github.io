@@ -285,10 +285,11 @@ const projects = {
 
 /* Stack grouped by category. `icon` is a simple-icons slug (mapped in the
  * component), `asset` is a local brand mark when the icon set has no exact
- * match, and `badge` provides a compact wordmark fallback. `declared: true`
+ * match. Axum has no logo of its own and borrows the one of Tokio, the project
+ * that maintains it. `declared: true`
  * marks broader practice or local tooling that is not evidenced in the four
  * case studies. */
-export type StackEntry = { name: string; icon: string | null; badge?: string; declared?: boolean };
+export type StackEntry = { name: string; icon: string; declared?: boolean };
 export type StackGroup = { label: { en: string; es: string }; items: StackEntry[] };
 export type StackProof = { title: { en: string; es: string }; detail: { en: string; es: string }; slug?: string };
 
@@ -324,11 +325,11 @@ export const stackGroups: StackGroup[] = [
     { name: "Node.js", icon: "siNodedotjs" },
     { name: "NestJS", icon: "siNestjs" },
     { name: "Express", icon: "siExpress" },
-    { name: "Axum", icon: null, badge: "AX" },
+    { name: "Axum", icon: "siTokio" },
     { name: "Tokio", icon: "siTokio" },
     { name: "Socket.io", icon: "siSocketdotio" },
     { name: "WebSockets", icon: "websocket" },
-    { name: "BullMQ", icon: null, badge: "BMQ" },
+    { name: "BullMQ", icon: "bullmq" },
     { name: "Zod", icon: "siZod" },
     { name: "Shiny", icon: "shiny" },
     { name: "Typst", icon: "siTypst" },
@@ -363,7 +364,7 @@ export const stackGroups: StackGroup[] = [
     { name: "Nginx", icon: "siNginx" },
     { name: "Prometheus", icon: "siPrometheus" },
     { name: "Sentry", icon: "siSentry" },
-    { name: "Restic", icon: null, badge: "RS" },
+    { name: "Restic", icon: "restic" },
     { name: "Gitea", icon: "siGitea", declared: true },
     { name: "Umami", icon: "siUmami" },
   ] },
