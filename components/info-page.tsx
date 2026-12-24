@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { getCopy, getLocalizedPath, type Locale } from "@/lib/content";
 import { PageShell } from "./page-shell";
 
@@ -6,7 +5,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
   const copy = getCopy(locale).about;
   return <PageShell locale={locale} currentPath={getLocalizedPath(locale, "/about/")}>
     <section className="page-hero"><div className="shell"><h1>{copy.title}</h1><p className="page-hero__intro">{copy.intro}</p></div></section>
-    <section className="section"><div className="shell about-band"><div className="about-portrait"><Image src="/images/portrait.webp" alt={copy.portrait} width={1000} height={1000} priority /></div><div className="about-band__body"><p>{copy.body}</p><div className="principles">{copy.principles.map(([title, body]) => <article className="principle" key={title}><h2>{title}</h2><p>{body}</p></article>)}</div></div></div></section>
+    <section className="section"><div className="shell about-band"><p className="about-band__body">{copy.body}</p><div className="principles">{copy.principles.map(([title, body]) => <article className="principle" key={title}><h2>{title}</h2><p>{body}</p></article>)}</div></div></section>
   </PageShell>;
 }
 

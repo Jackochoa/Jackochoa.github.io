@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Person", name: "Jackson Ochoa", url: "https://jacksonochoa.page/en/", image: `${site.domain}/images/portrait.webp`, sameAs: [site.linkedin, site.github], jobTitle: "Medicine student and independent product engineer" },
+    { "@type": "Person", name: "Jackson Ochoa", url: "https://jacksonochoa.page/en/", sameAs: [site.linkedin, site.github], jobTitle: "Medicine student and independent product engineer" },
     { "@type": "WebSite", name: "Jackson Ochoa", url: "https://jacksonochoa.page/en/", description: "End-to-end web products for complex ideas and operations." },
   ],
 };

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { getLocalizedPath, getProject, getProjects, isPhoneCapture, type Locale, type ProjectCase } from "@/lib/content";
+import { getLocalizedPath, getProject, getProjects, type Locale, type ProjectCase } from "@/lib/content";
 import { ContactCta } from "./contact-cta";
 import { PageShell } from "./page-shell";
+import { ProjectFrame } from "./project-frame";
 
 export function CasePage({ locale, slug }: { locale: Locale; slug: string }) {
   const project = getProject(locale, slug);
@@ -16,7 +17,7 @@ export function CasePage({ locale, slug }: { locale: Locale; slug: string }) {
 
   return <PageShell locale={locale} currentPath={getLocalizedPath(locale, `/work/${slug}/`)}>
     <article>
-      <header className="case-hero"><div className="shell"><div className="case-hero__grid"><div><h1>{project.title}</h1><p className="case-hero__summary">{project.summary}</p></div><figure className={`case-cover${isPhoneCapture(project.media[0]) ? " case-cover--phone" : ""}`}><CaseImage media={project.media[0]} eager /></figure></div>
+      <header className="case-hero"><div className="shell"><div className="case-hero__grid"><div><h1>{project.title}</h1><p className="case-hero__summary">{project.summary}</p></div><div className="case-cover"><ProjectFrame project={project} eager /></div></div>
         <dl className="case-meta"><Meta label={labels.status} value={project.status} /><Meta label={labels.type} value={project.projectType} /><Meta label={labels.role} value={project.role} /><Meta label={labels.scope} value={project.scope} /><Meta label={labels.stack} value={project.stack.join(" · ")} /></dl>
       </div></header>
       <section className="section"><div className="shell case-content"><aside className="case-content__aside"><strong>{project.outcome}</strong></aside><div>
@@ -25,7 +26,7 @@ export function CasePage({ locale, slug }: { locale: Locale; slug: string }) {
         <CaseList title={labels.evidence} items={project.evidence} />
         <CaseList title={labels.services} items={project.services} />
         <CaseSection title={labels.architecture} body={project.architectureSummary} />
-        {project.media.length > 1 ? <MediaGallery project={project} title={labels.media} /> : null}
+        <MediaGallery project={project} title={labels.media} />
         <CaseSection title={labels.privacy} body={project.privacyNotes} />
         <CaseList title={labels.learning} items={project.lessons} />
         <div className="contact-panel" style={{ marginTop: "4rem" }}><h2>{labels.talk}</h2><ContactCta locale={locale} label={labels.contact} /></div>
@@ -38,12 +39,12 @@ export function CasePage({ locale, slug }: { locale: Locale; slug: string }) {
 function Meta({ label, value }: { label: string; value: string }) { return <div><dt>{label}</dt><dd>{value}</dd></div>; }
 function CaseSection({ title, body }: { title: string; body: string }) { return <section className="case-content__section"><h2>{title}</h2><p>{body}</p></section>; }
 function CaseList({ title, items }: { title: string; items: string[] }) { return <section className="case-content__section"><h2>{title}</h2><ul>{items.map((item) => <li key={item}>{item}</li>)}</ul></section>; }
-function MediaGallery({ project, title }: { project: ProjectCase; title: string }) { return <section className="case-content__section"><h2>{title}</h2><div className="case-media">{project.media.slice(1).map((media) => <figure key={media.path}><CaseImage media={media} /><figcaption>{media.caption}</figcaption></figure>)}</div></section>; }
+function MediaGallery({ project, title }: { project: ProjectCase; title: string }) { return <section className="case-content__section"><h2>{title}</h2><div className={`case-media${project.media.length === 1 ? " case-media--single" : ""}`}>{project.media.map((media) => <figure key={media.path}><CaseImage media={media} /><figcaption>{media.caption}</figcaption></figure>)}</div></section>; }
 
 /* images.unoptimized is on for static export, so next/image would only wrap a
  * plain <img> here. The declared aspect ratio reserves the space instead, which
  * is what next/image's width/height would have bought us. */
-function CaseImage({ media, eager = false }: { media: ProjectCase["media"][number]; eager?: boolean }) {
+function CaseImage({ media }: { media: ProjectCase["media"][number] }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={media.path} alt={media.alt} style={{ aspectRatio: media.aspectRatio }} loading={eager ? "eager" : "lazy"} decoding="async" />;
+  return <img src={media.path} alt={media.alt} style={{ aspectRatio: media.aspectRatio }} loading="lazy" decoding="async" />;
 }

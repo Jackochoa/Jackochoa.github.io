@@ -5,7 +5,7 @@
 | Organic system mark | Original CSS/SVG | MIT | Keep source with the app |
 | Project diagrams | To produce | Jackson-owned | Review every label before launch |
 | Project screenshots | Pending | Must be approved | Sanitize or replace |
-| Portrait | Pending production | Personal use only unless separately licensed | Add approved derivatives before launch |
+| Portrait | Not published | Personal use only unless separately licensed | Removed at the owner's request; ask before adding one |
 | Fonts | System fallbacks in v1 | System licenses | Do not add third-party font files without provenance |
 
 ## Adding a capture

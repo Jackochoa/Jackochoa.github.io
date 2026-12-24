@@ -6,6 +6,7 @@ import type { ProjectCase } from "./content";
 
 export const ProjectSchema = z.object({
   slug: z.string().min(1),
+  frame: z.enum(["pages", "windows", "bleed", "terminal", "phone", "figure", "plate"]),
   eyebrow: z.string().min(1),
   title: z.string().min(1),
   summary: z.string().min(1),

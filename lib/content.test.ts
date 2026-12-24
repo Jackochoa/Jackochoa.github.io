@@ -14,7 +14,7 @@ describe("portfolio content", () => {
   });
 
   it("keeps ordered, equivalent case studies in both locales", () => {
-    const expectedSlugs = ["e-grua", "briquette-lms", "rust-dashboard", "mitocircos-studio"];
+    const expectedSlugs = ["microbiota-reports", "catering-erp", "briquette-lms", "server-watch", "e-grua", "mitocircos-studio", "rust-dashboard", "fungaplasmid"];
     const enProjects = getProjects("en");
     const esProjects = getProjects("es");
 
@@ -64,6 +64,11 @@ describe("portfolio content", () => {
         expect(media.path).not.toMatch(/(?:token|api[_-]?key|secret|password|credential)[=:]/i);
       }
     }
+  });
+
+  it("never names clients or their patients in public copy", () => {
+    const text = JSON.stringify([getProjects("en"), getProjects("es")]);
+    expect(text).not.toMatch(/dyanon|ukubiome|ukbiome|uku-|espinoza/i);
   });
 
   it("keeps the expanded stack represented in the DNA and evidence map", () => {

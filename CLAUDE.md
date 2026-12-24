@@ -18,7 +18,8 @@ The site is a static export (`out/`). A push to `main` deploys to GitHub Pages; 
 
 - **Two locales, two route trees.** Spanish is the default at `/` (`app/(es)`), English lives under `/en/` (`app/(en)/en`). Route files are thin: each renders a page component from `components/` with a `locale` prop. `app/(legacy)` keeps old URLs alive; do not delete those routes. Path mapping is in `getLocalizedPath` and `getEnglishPathFromSpanish`.
 - **All copy and case studies live in `lib/content.ts`.** Both locales must say the same thing. That module reaches client components, so it cannot import runtime dependencies; the Zod schema stays in `content.schema.ts`, loaded only by tests. A compile-time check fails if the type and the schema drift.
-- **`project.media[0]` is the cover** on the home, the work list, and the case page. Order `media` accordingly in both locales.
+- **`project.frame` picks how the captures are composed** (`components/project-frame.tsx`): paper pages, stacked windows, terminal, phone, and so on. It uses the first one or two `media` entries, so order them accordingly in both locales.
+- **Project order is relevance order.** The home shows the first four; `/proyectos/` and `/en/work/` show all.
 - **Icons come from a sprite** (`app/icons.svg/route.ts`). Never import `simple-icons` in a client component: it adds megabytes to the bundle.
 - **Helix** (`components/tech-helix.tsx`): fixed background on every page, driven by scroll, positioned by writing SVG attributes from one animation loop. It must cover the viewport at both ends of the scroll.
 - **Chapter stage** (`components/chapter-stage.tsx`): sticky section on the home; native scroll swaps the panels. It publishes the active chapter on `<html data-chapter>`, and `globals.css` turns that into the tint for the helix, accents, and capture frames.
@@ -26,7 +27,7 @@ The site is a static export (`out/`). A push to `main` deploys to GitHub Pages; 
 ## Design rules
 
 - Keep the helix constant and scroll-driven. No hover or click interactions on it, and never intercept wheel or touch.
-- Neutral paper and ink. The active chapter's tint is the only colour.
+- Neutral paper and ink. Colour comes from the active chapter's tint and from project frames, whose backgrounds match the capture they hold.
 - Styling is hand-written CSS with tokens in `app/globals.css`. Headings use `--font-display`, everything else `--font-sans`.
 - The stage pin has `overflow: hidden`, so content that does not fit is unreachable. After changing a panel, check 360x640, 390x844, 1280x640, and 1440x900.
 - No eyebrow labels above headings, decorative arrows or glyphs, or section numbers.
@@ -34,4 +35,4 @@ The site is a static export (`out/`). A push to `main` deploys to GitHub Pages; 
 
 ## Publishing captures
 
-Follow `docs/content-governance.md`. Before adding a screenshot, zoom in and mask client names, people, hostnames, and container names. `public/images` is served verbatim.
+Follow `docs/content-governance.md`. Before adding a screenshot, zoom in and mask client names, people, hostnames, and container names. Client projects use generic titles; `content.test.ts` rejects known client names. `public/images` is served verbatim.

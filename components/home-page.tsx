@@ -1,21 +1,23 @@
 import Link from "next/link";
-import { getCopy, getLocalizedPath, getProjects, isPhoneCapture, stackGroups, type Locale, type ProjectCase, type StackEntry } from "@/lib/content";
+import { getCopy, getLocalizedPath, getProjects, stackGroups, type Locale, type ProjectCase, type StackEntry } from "@/lib/content";
 import { contactFallbacks } from "@/lib/contact";
 import { iconPath } from "@/lib/icons";
 import { ChapterStage, type StageStep } from "./chapter-stage";
 import { ContactCta } from "./contact-cta";
 import { PageShell } from "./page-shell";
+import { ProjectFrame } from "./project-frame";
 
 const stageCopy = {
-  es: { label: "Proyectos, habilidades y proceso", work: "Proyectos", skills: "Habilidades", process: "Proceso", open: "Ver el caso", skillsMore: "Datos, entrega e infraestructura", declared: "* Lo uso, pero no aparece en estos cuatro proyectos.", processLink: "El proceso en detalle" },
-  en: { label: "Work, skills, and process", work: "Work", skills: "Skills", process: "Process", open: "Read the case", skillsMore: "Data, delivery, and infrastructure", declared: "* I use it, but it is not part of these four projects.", processLink: "The process in detail" },
+  es: { label: "Proyectos, habilidades y proceso", work: "Proyectos", skills: "Habilidades", process: "Proceso", open: "Ver el caso", all: "Todos los proyectos", skillsMore: "Datos, entrega e infraestructura", declared: "* Lo uso, pero no aparece en estos proyectos.", processLink: "El proceso en detalle" },
+  en: { label: "Work, skills, and process", work: "Work", skills: "Skills", process: "Process", open: "Read the case", all: "All projects", skillsMore: "Data, delivery, and infrastructure", declared: "* I use it, but it is not part of these projects.", processLink: "The process in detail" },
 };
 
 export function HomePage({ locale }: { locale: Locale }) {
   const copy = getCopy(locale);
   const t = copy.home;
   const s = stageCopy[locale];
-  const projects = getProjects(locale);
+  // The list is ordered by relevance; the rest live on the work page.
+  const projects = getProjects(locale).slice(0, 4);
   // Two skill panels: a single one does not fit a phone screen.
   const skillSplit = 4;
 
@@ -39,20 +41,22 @@ export function HomePage({ locale }: { locale: Locale }) {
             </div>
             <p className="hero__role">{t.role}</p>
           </div>
-          <figure className="hero__portrait reveal reveal--delay">
-            {/* eslint-disable-next-line @next/next/no-img-element -- images.unoptimized is on for static export. */}
-            <img src="/images/portrait.webp" alt={copy.about.portrait} width={1000} height={1000} fetchPriority="high" />
-            <figcaption>
-              {copy.about.intro}
-              <Link className="text-link" href={getLocalizedPath(locale, "/about/")}>{t.aboutLink}</Link>
-            </figcaption>
-          </figure>
+          <div className="hero__aside reveal reveal--delay">
+            <div className="hero__collage" aria-hidden="true">
+              {["catering-erp-dashboard", "microbiota-report-patient", "server-watch-alert", "egrua-client-request"].map((name) => (
+                // eslint-disable-next-line @next/next/no-img-element -- images.unoptimized is on for static export.
+                <img key={name} src={`/images/${name}.webp`} alt="" decoding="async" />
+              ))}
+            </div>
+            <p>{copy.about.intro}</p>
+            <Link className="text-link" href={getLocalizedPath(locale, "/about/")}>{t.aboutLink}</Link>
+          </div>
         </div>
       </section>
 
       <div id="stage">
         <ChapterStage steps={steps} label={s.label}>
-          {projects.map((project, i) => <ProjectPanel key={project.slug} project={project} locale={locale} eager={i === 0} open={s.open} />)}
+          {projects.map((project, i) => <ProjectPanel key={project.slug} project={project} locale={locale} eager={i === 0} open={s.open} all={s.all} />)}
           <SkillsPanel title={t.stackTitle} locale={locale} groups={stackGroups.slice(0, skillSplit)} />
           <SkillsPanel title={s.skillsMore} locale={locale} groups={stackGroups.slice(skillSplit)} note={s.declared} />
           <div className="stage-process">
@@ -88,22 +92,21 @@ export function HomePage({ locale }: { locale: Locale }) {
   );
 }
 
-function ProjectPanel({ project, locale, eager, open }: { project: ProjectCase; locale: Locale; eager: boolean; open: string }) {
+function ProjectPanel({ project, locale, eager, open, all }: { project: ProjectCase; locale: Locale; eager: boolean; open: string; all: string }) {
   const href = getLocalizedPath(locale, `/work/${project.slug}/`);
-  const cover = project.media[0];
   return (
     <article className="stage-project">
-      <figure className={`stage-project__media${isPhoneCapture(cover) ? " stage-project__media--phone" : ""}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- images.unoptimized is on for static export. */}
-        <img src={cover.path} alt={cover.alt} style={{ aspectRatio: cover.aspectRatio }} loading={eager ? "eager" : "lazy"} decoding="async" />
-      </figure>
+      <div className="stage-project__media"><ProjectFrame project={project} eager={eager} /></div>
       <div className="stage-project__body">
         <p className="stage-project__meta">{project.eyebrow}. {project.status}.</p>
         <h2><Link href={href} data-umami-event="case_open">{project.title}</Link></h2>
         <p className="stage-project__summary">{project.summary}</p>
         <ul className="stage-project__proof">{project.proof.map((item) => <li key={item}>{item}</li>)}</ul>
         <p className="stage-project__stack">{project.stack.slice(0, 6).join(", ")}</p>
-        <Link className="text-link" href={href} aria-label={`${open}: ${project.title}`}>{open}</Link>
+        <div className="stage-project__links">
+          <Link className="text-link" href={href} aria-label={`${open}: ${project.title}`}>{open}</Link>
+          <Link className="text-link text-link--quiet" href={getLocalizedPath(locale, "/work/")}>{all}</Link>
+        </div>
       </div>
     </article>
   );
